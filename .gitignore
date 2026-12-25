@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/analysis_run.py
+!/test_events.py
+!/verify.py
+!/extract.py
+!/view.html
+!/规则.md
+!/调试模板.csv
+!/模拟/
+!/模拟/0.csv
+!/模拟/1.csv
+!/模拟/2.csv
+!/模拟/调试.csv

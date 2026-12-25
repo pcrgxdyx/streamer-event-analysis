@@ -1,0 +1,194 @@
+<!doctype html><meta charset=utf-8><title>主播事件观察</title><style>body{margin:4%;font:15px "Microsoft Yahei";color:#163448;background:#f3f7fa}header{background:#103346;color:white;padding:22px 30px;border-radius:18px}b{color:#098577}select,input,button{font:inherit;padding:9px;margin:12px 6px 12px 0;border:1px solid #aac2ce;border-radius:7px;background:white}table{background:white;border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:11px;border-bottom:1px solid #e3ecf0}th{background:#dcebea;position:sticky;top:0}small{color:#547080}.hit{display:inline-block;background:#e0f5ef;color:#065f55;border-radius:6px;padding:6px 9px;margin:3px}summary{cursor:pointer;color:#08796f;margin:7px}#hosts td{vertical-align:top}#hosts td:first-child{font-weight:bold}#count{font-weight:bold;margin-top:12px}#need{width:70px}</style>
+<header>直播表现　 /　 事件观察<h1 id=title1>正在加载，请使用新版 Chrome 或 Edge</h1><div id=info></div></header>
+<style>
+.tools{margin-top:16px;background:white;padding:6px 18px;border-radius:12px;border:1px solid #cedde5}
+button{cursor:pointer}button:hover{border-color:#078676}button.primary{background:#08796f;color:white}
+dialog{color:#163448;width:min(840px,90vw);border:none;border-radius:18px;padding:24px;max-height:85vh}
+dialog::backdrop{background:#09253988}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:6px 14px;margin:10px 0}
+#fields label{display:flex;align-items:center;background:#f2f7f9;padding:5px 10px;border-radius:8px}
+#fields input{margin:4px 6px}#fields input[type=number]{width:76px;margin-left:auto}
+#fields input:disabled{opacity:.5}#fields input:invalid{border-color:#c23131}input[type=checkbox]{accent-color:#08796f}
+#preset{min-width:160px;border-color:#218a80}#warning{color:#b43620}#activeRule{display:inline-block;margin:6px}
+</style>
+<section class="tools"><strong>指标模板　</strong><select id="preset" aria-label="指标模板"></select>
+<button id="edit">设置指标</button><button class="primary" id="create">＋ 新建模板</button>
+<b id="activeRule"></b> <small id="notice" role="status"></small></section>
+<dialog id="editor"><form id="config">
+<strong id="heading"></strong>　<input required maxlength="32" id="pname" placeholder="填写模板名称" aria-label="模板名称">
+<div>勾选需要分析的指标，分别填写相对前 7 日均值的增长阈值。仅超过阈值才算异动。</div>
+<button type="button" id="allOn">全选</button><button type="button" id="allOff">清空选择</button>
+<button type="button" id="defaults">阈值恢复默认</button> <small>支持小数，范围 0–10000%</small>
+<div style="background:#eaf6f4;padding:0 12px;border-radius:8px"><strong id="selectedN"></strong>　至少命中 <input id="need" type="number" min="1" required step="1"> 项判定异动　<small>同一次事件、同一观察期</small></div>
+<div id="fields"></div><div role="alert" id="warning"></div>
+<button type="button" id="removeRule" style="color:#af3128">删除模板</button>
+<button type="button" id="discard">取消</button><button class="primary" type="submit">保存并应用</button>
+</form></dialog>
+<select id="mode"><option value="joint">符合模板的主播</option><option value="single">单指标明细</option></select><input placeholder="主播编号或记录号" id=q><select id=k><option value="">全部事件</option><option>化妆</option><option>调试</option></select><select id=m></select><select id=h><option value=1>次日</option><option value=3>后3日</option><option value=7>后7日</option></select><select id=s><option value="">全部判断</option></select><label><input type=checkbox id=c>排除窗口内其他已知事件</label>
+<br><small>直播流水来自经纪人表，音浪来自场观表。转化率按日等权平均，增幅为相对变化。数值按源表单位展示。</small><div id=count></div><p><small>当天不计入前后均值。其他事件包括基线、当天及观察期内的其他记录。相关变化不能直接证明因果。</small></p>
+<section id="joint"><p>每位主播仅列一次，优先展示命中最多的事件，同分取最近一次。缺失或零基线不计命中，点击展开查看详情。</p><table><thead><tr><th>主播编号</th><th>达标次数</th><th>代表事件</th><th>命中 / 已选</th><th>异动指标与实际增幅</th></tr></thead><tbody id="hosts"></tbody></table></section><table id="single"><thead><tr id=cols></tr></thead><tbody id=tb></tbody></table><button onclick="shiftPage(-1)">上一页</button><button onclick="shiftPage(1)">下一页</button>
+<script>
+(async()=>{
+const bytes=Uint8Array.from(atob("DATA_HERE"),v=>v.charCodeAt(0))
+const [a,R]=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+window.shiftPage=x=>{page=Math.max(0,Math.min(page+x,Math.max(0,Math.ceil(N/50)-1)));draw()}
+title1.textContent=a.事件数+' 次事件　·　'+a.主播数+' 位主播';
+const $=id=>document.getElementById(id)
+const metrics=[...new Set(R.map(r=>r[6]))],key='event-metric-templates-v1',basePct=Number((100*a.阈值).toFixed(8))
+let pct=basePct,model,creating
+try{
+ model=JSON.parse(localStorage.getItem(key))
+ if(!model?.items?.[model.index]||!model.items.every(p=>p.values&&p.enabled?.some(x=>metrics.includes(x)))) model=null
+}catch{model=null}
+if(!model){
+ let old=basePct
+ try{const v=localStorage.getItem('event-growth-pct-v1');if(v!==null&&+v>=0&&+v<=10000)old=+v}catch{}
+ model={index:0,items:[{name:'我的默认模板',enabled:[...metrics],values:Object.fromEntries(metrics.map(x=>[x,old]))}]}
+}
+if(!model.exampleAdded){
+ const enabled=['场观','直播流水','ACU','新增粉丝','进直播间转化率']
+ const name='综合异动 · 五选三（示例）'
+ if(enabled.every(x=>metrics.includes(x))&&!model.items.some(x=>x.name===name))model.items.push({name,enabled,need:3,values:Object.fromEntries(metrics.map(x=>[x,50]))})
+ model.exampleAdded=true
+}
+const active=()=>model.items[model.index]
+function apply(){
+ const previous=m.value||'场观'
+ $('preset').replaceChildren(...model.items.map((p,i)=>new Option(p.name,i)))
+ $('preset').value=model.index
+ $('mode').value='joint'
+ m.replaceChildren(...metrics.filter(x=>active().enabled.includes(x)).map(x=>new Option(x,x)))
+ if(active().enabled.includes(previous))m.value=previous
+ try{localStorage.setItem(key,JSON.stringify(model));$('notice').textContent='模板已保存在本机'}catch{$('notice').textContent='浏览器限制保存，仅本次有效'}
+ page=0;draw()
+}
+$('preset').onchange=e=>{model.index=Number(e.target.value);apply()}
+function syncNeed(){
+ const n=$('fields').querySelectorAll('input:checked').length
+ $('selectedN').textContent='已选 '+n+' 项'
+ $('need').max=Math.max(1,n)
+ $('warning').textContent=n===0?'请至少选择一个指标':$('need').valueAsNumber>n?'命中数不能超过已选指标数':''
+}
+$('need').oninput=syncNeed
+function openEditor(fresh){
+ creating=fresh
+ $('heading').textContent=fresh?'新建模板 · 复制当前配置':'编辑指标模板'
+ $('pname').value=fresh?'':active().name
+ $('warning').textContent=''
+ $('removeRule').hidden=fresh||model.items.length===1
+ $('fields').replaceChildren()
+ for(const x of metrics){
+  const row=document.createElement('label'),check=document.createElement('input'),v=document.createElement('input')
+  check.type='checkbox';check.checked=active().enabled.includes(x)
+  Object.assign(v,{type:'number',min:'0',max:'10000',step:'any',required:true,value:active().values[x]??basePct,disabled:!check.checked})
+  v.setAttribute('aria-label',x+'阈值')
+  check.onchange=()=>{v.disabled=!check.checked;syncNeed()}
+  row.append(check,x.replace('(数值)',''),v,'%');$('fields').append(row)
+ }
+ $('need').value=active().need||1
+ syncNeed()
+ $('editor').showModal()
+}
+$('create').onclick=()=>openEditor(true)
+$('edit').onclick=()=>openEditor(false)
+$('discard').onclick=()=>$('editor').close()
+for(const id of ['allOn','allOff'])$(id).onclick=()=>{for(const row of $('fields').children){row.firstChild.checked=id==='allOn';row.firstChild.onchange()}}
+$('defaults').onclick=()=>{for(const v of $('fields').querySelectorAll('input[type=number]'))v.value=basePct}
+$('removeRule').onclick=()=>{
+ if(model.items.length<2||!confirm('确认删除模板「'+active().name+'」？'))return
+ model.items.splice(model.index,1);model.index=0;$('editor').close();apply()
+}
+$('config').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('pname').value.trim(),enabled=[],values={}
+ if(!name||model.items.some((p,i)=>p.name===name&&(creating||i!==model.index)))return $('warning').textContent='请填写未重复的模板名称'
+ metrics.forEach((x,i)=>{
+  const [check,v]=$('fields').children[i].children
+  if(check.checked)enabled.push(x)
+  values[x]=v.disabled&&!Number.isFinite(v.valueAsNumber)?basePct:v.valueAsNumber
+  if(v.disabled&&(values[x]<0||values[x]>10000))values[x]=basePct
+ })
+ if(!enabled.length)return $('warning').textContent='请至少选择一个指标'
+ if(creating)model.index=model.items.length
+ model.items[model.index]={name,enabled,values,need:$('need').valueAsNumber}
+ $('editor').close();apply()
+}
+for(let x of new Set(['异动增长','增长',...R.map(r=>r[13])]))s.add(new Option(x,x))
+function state(r,limit=pct){
+ if(r[12]==null||r[12]<=0)return r[13]
+ const diff=r[11]*100-r[9]*(100+limit)
+ return diff>Number.EPSILON*4*r[11]*100?'异动增长':'增长'
+}
+
+for(let v of '主播 事件 记录号 完成时间 类型 前有效天 前均值 当天 后有效天 后均值 增幅 判断 其他事件 后续调试'.split(' '))cols.appendChild(document.createElement('th')).textContent=v
+let page=0,N
+function renderHosts(){
+ const rule=active(), need=rule.need||1, selected=new Set(rule.enabled), events=new Map(), groups=new Map()
+ $('activeRule').textContent=selected.size+' 项中至少命中 '+need+' 项'
+ info.textContent=a.事件范围.join(' 至 ')+'　 /　 '+rule.name+'　 /　 '+h.selectedOptions[0].text
+ const search=q.value.trim(),windowDays=Number(h.value)
+ for(const r of R){
+  if(r[7]!==windowDays||!selected.has(r[6])||(k.value&&k.value!==r[0])||(c.checked&&r[15])||(search&&!r[2].includes(search)&&!r[1].includes(search)))continue
+  const id=r[0]+'|'+r[1]
+  let ev=events.get(id)
+  if(!ev){ev={r,hits:[],seen:new Set(),valid:0};events.set(id,ev)}
+  if(ev.seen.has(r[6]))continue
+  ev.seen.add(r[6])
+  if(r[12]!=null)ev.valid++
+  if(state(r,rule.values[r[6]]??basePct)==='异动增长')ev.hits.push(r)
+ }
+ let qualified=0,insufficient=0
+ for(const ev of events.values()){
+  if(ev.valid<need)insufficient++
+  if(ev.hits.length<need)continue
+  qualified++
+  const u=ev.r[2]
+  if(!groups.has(u))groups.set(u,[])
+  groups.get(u).push(ev)
+ }
+ const order=(x,y)=>y.hits.length-x.hits.length||y.r[3].localeCompare(x.r[3])
+ const list=[...groups.values()].map(L=>L.sort(order)).sort((x,y)=>order(x[0],y[0]))
+ N=list.length
+ count.textContent='符合条件 '+N+' 位主播　达标 '+qualified+' / '+events.size+' 次事件　可比指标不足 '+insufficient+' 次　 第 '+(page+1)+' 页'
+ const body=$('hosts');body.replaceChildren()
+ if(!N){const td=body.insertRow().insertCell();td.colSpan=5;td.textContent='没有符合条件的主播，请检查筛选范围或模板设置。'}
+ function title(e){return e.r[3]+' · '+e.r[0]+' #'+e.r[1]+' '+e.r[4]}
+ function chips(el,e,detail){
+  for(const r of e.hits){
+   const tag=document.createElement('span');tag.className='hit'
+   const fmt=v=>r[6]=='进直播间转化率'?(v*100).toFixed(2)+'%':Number(v.toFixed(3))
+   tag.textContent=r[6].replace('(数值)','')+' +'+Number((r[12]*100).toFixed(2))+'%'+(detail?'　'+fmt(r[9])+' → '+fmt(r[11])+'　阈值 '+(rule.values[r[6]]??basePct)+'%':'')
+   el.append(tag)
+  }
+ }
+ for(const L of list.slice(page*50,page*50+50)){
+  const e=L[0],tr=body.insertRow()
+  for(const v of [e.r[2],L.length,title(e),e.hits.length+' / '+selected.size])tr.insertCell().textContent=v
+  const td=tr.insertCell();chips(td,e,false)
+  const details=document.createElement('details'),summary=document.createElement('summary')
+  summary.textContent='查看全部 '+L.length+' 次达标事件及前后均值'
+  details.append(summary);td.append(details)
+  details.ontoggle=()=>{
+   if(!details.open||details.children.length>1)return
+   for(const ev of L){
+    const line=document.createElement('p');line.textContent=title(ev)+' ｜ 命中 '+ev.hits.length+' 项，可比 '+ev.valid+' 项，窗口其他事件 '+ev.r[15]+' 次'
+    details.append(line);chips(details,ev,true)
+   }
+  }
+ }
+}
+function draw(){
+const jointMode=$('mode').value==='joint'
+$('joint').hidden=!jointMode
+m.hidden=s.hidden=$('single').hidden=jointMode
+if(jointMode)return renderHosts()
+pct=active().values[m.value]??basePct
+$('activeRule').textContent=m.value+' 增幅 > '+pct+'%　·　已选 '+m.options.length+' 项'
+
+info.textContent=a.事件范围.join(' 至 ')+'　 /　 增幅 > '+pct+'% 记为异动增长　 /　'+Object.entries(a.分类).map(([x,y])=>x+' '+y+' 次').join(' · ')
+
+let z=R.filter(r=>(r[2].includes(q.value)||r[1].includes(q.value))&&(!k.value||k.value==r[0])&&m.value==r[6]&&h.value==r[7]&&(!s.value||s.value==state(r))&&(!c.checked||!r[15]))
+N=z.length;count.textContent='筛选 '+N+' 条　 可计算增幅 '+z.filter(r=>r[12]!=null).length+' 条　 异动增长 '+z.filter(r=>state(r)=='异动增长').length+' 条　 第 '+(page+1)+' 页'
+tb.replaceChildren()
+for(let r of z.slice(page*50,page*50+50)){let tr=tb.insertRow();for(let j of [2,0,1,3,4,8,9,14,10,11,12,13,15,5]){let td=tr.insertCell(),v=j==13?state(r):r[j];td.textContent=v==null?'—':(j==12||(r[6]=='进直播间转化率'&&[9,11,14].includes(j)))?(v*100).toFixed(1)+'%':typeof v=='number'?+v.toFixed(3):v;if(v=='异动增长')td.style.color='#00836b'}}}
+document.oninput=e=>{if(e.target.closest("dialog")||e.target===$("preset"))return;page=0;draw()};apply()})().catch(e=>title1.textContent=String(e))</script>
