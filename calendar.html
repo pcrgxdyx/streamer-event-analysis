@@ -1,0 +1,277 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>直播日历 · 运营复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#183246;font:14px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1550px;margin:auto;padding:18px 3%}header,.line,nav,.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#102e41;color:white;padding:15px 3%;justify-content:space-between}header b{color:#74e4c8}header small{color:#d2e5ee}
+h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px}small,.muted{color:#607789;font-size:12px}button,input,select,textarea{padding:8px 12px;color:#19394c;background:white;border:1px solid #c9d7df;border-radius:8px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#e3f6f0;border-color:#15967e}.active,.primary,button.active:hover{background:#087d70;color:white;border-color:#087d70}button:disabled{opacity:.38;cursor:default}nav{margin:15px 0}nav button{border:none;font-weight:bold}section,.cards>div{border:1px solid #e0e8ed;background:white;border-radius:14px;padding:16px;margin:12px 0;min-width:0}.cards,.pair,.triple{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.cards>div{margin:0}.cards strong{display:block;font-size:23px;margin-top:3px}.pair{grid-template-columns:1fr 1fr}.triple{grid-template-columns:repeat(3,1fr)}.tools{margin:12px 0}
+#month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.week{text-align:center;font-size:12px;color:#627886;padding:4px}.day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:108px;padding:9px 10px;border-color:#e2e9ed;border-radius:9px;text-align:left}.day strong{font-size:17px}.dim{opacity:.32}.quiet{background:#f8fafb}.day.mark{border-color:#e5af43;background:#fffaf0}.badge{display:inline-block;font-size:11px;background:#e4f3ef;color:#087563;border-radius:5px;padding:2px 5px;margin:2px 3px 0 0}.blue{background:#e9f1fe;color:#3266a0}.purple{background:#f1eafb;color:#76509e}.gold{color:#9b6305;background:#ffefca}.down{color:#b6503e}.up{color:#008571}.wide{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ebf0f3}th{color:#527083;background:#f4f8fa}tr.pick{cursor:pointer}tr.pick:hover{background:#effaf7}.pad{margin-top:12px}.pic{background:#eef3f6;text-align:center;min-height:130px;border-radius:10px;display:grid;place-items:center;margin:8px 0;color:#5b7487}.pic img{height:280px;max-width:100%;object-fit:contain;cursor:zoom-in}dialog{border:0;border-radius:16px;color:inherit;width:min(890px,95vw);max-height:92vh;padding:24px}dialog::backdrop{background:#102739bb}#big{max-height:75vh;max-width:100%}#editor{display:grid;grid-template-columns:1fr 1fr;gap:6px}#editor label{background:#f2f6f8;padding:6px 9px;border-radius:8px;display:flex;align-items:center;font-size:13px;gap:5px}#editor input[type=number]{width:78px;margin-left:auto}input[type=checkbox]{accent-color:#087d70}textarea{width:100%}.callout{background:#f0f6fa;padding:12px;border-radius:9px;margin:10px 0}#msg{color:#a45212}#query{width:205px}.float{margin-left:auto}svg{display:block;width:100%}#error{color:#b6503e}a{color:#087d70}
+@media(max-width:900px){.pair,.triple,#editor{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}#month{min-width:840px}.cards strong{font-size:18px}main{padding:10px}}
+#trend{margin:0 0 14px;border-bottom:1px solid #e5ebf0;padding:6px 0 10px}#trend svg{width:100%;height:220px}#trend .plot{position:relative}#trend text{font:11px "Microsoft YaHei",sans-serif;fill:#536d81}#trend .cursor{fill:transparent;cursor:pointer}#trend .cursor:hover,#trend .cursor:focus{fill:#0f8a7a12;outline:none}#tip{position:absolute;pointer-events:none;z-index:5;top:4px;white-space:pre-line;color:white;background:#102e41f5;padding:10px 14px;border-radius:9px;font-size:12px;max-width:220px}#trend summary{list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#1b394b;cursor:pointer}#trend summary:after{margin-left:auto;content:"展开趋势";font-size:12px;color:#087d70}#trend[open] summary:after{content:"收起趋势"}#trend .key{display:inline-block;width:21px;border-top:3px solid #078574;vertical-align:middle;margin-right:5px}#trend .key.base{border-top:2px dashed #647fb8}
+</style>
+<header><div><b>◈　服务表现分析</b>　 /　运营端　 /　主播档案</div><small>本机管理员预览　·　日汇总　·　后台截至 2026-12-23</small></header>
+<main><div class="line"><div><h1 id="person">正在加载主播…</h1><small id="sub"></small></div><div class="tools"><input id="query" placeholder="搜索主播编号 / 昵称" list="matches"><datalist id="matches"></datalist><button id="go">切换主播</button><button id="example">查看示例主播</button></div></div>
+<div id="error"></div>
+<nav><button id="cal">直播日历</button><button id="course">才艺课程</button><button id="star">★ 清晰版</button><select class="float" id="tpl"></select><button id="edit">模板设置</button></nav>
+<div id="main"></div></main>
+<dialog id="modal"><div class="line"><h2>运营端 · 指标模板</h2><button id="close">关闭</button></div>
+<div class="tools"><input id="name" placeholder="DIY 模板名称" maxlength="24"><select id="rule"><option value="manual">DIY 自定义</option><option value="auto">自动适配</option></select>至少命中 <input id="need" type="number" min="1" max="16" style="width:70px"> 项</div>
+<p class="callout">勾选参与判断的指标，输入增长阈值（%）。自动模式按本主播此前最多 30 次可比增幅的第 80 百分位调整，限制在 10%–200%，不足 7 次沿用手动值。勾选锁定可保留固定值。</p>
+<div id="editor"></div><div class="tools"><button id="all">全选</button><button id="none">清空选择</button><button id="del">删除</button><button class="float" id="copy">另存为</button><button class="primary" id="save">保存并应用</button></div><p id="msg"></p></dialog>
+<dialog id="light"><button onclick="this.parentNode.close()">关闭大图</button><div style="text-align:center"><img id="big"></div></dialog>
+<script>
+const $=i=>document.getElementById(i),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),opt=(v,t,s)=>'<option value="'+esc(v)+'" '+(s?'selected':'')+'>'+esc(t)+'</option>',badge=(x,k='')=>'<span class="badge '+k+'">'+esc(x)+'</span>'
+let hub,id,P,dates,T,selected,metric=1,month='2026-12',filter='',token=0,ref='',draft,records
+const cutoff='2026-12-23',day=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%',fmt=(x,i=metric)=>x==null?'—':hub.metrics[i]==='进直播间转化率'?(x*100).toFixed(2)+'%':x.toLocaleString('zh',{maximumFractionDigits:2})
+async function api(action,o={}){const r=await fetch('/data',{method:'POST',headers:{'Content-Type':'application/json','X-Booking':'1'},body:JSON.stringify({action,host:id,...o})});if(!r.ok)throw Error('数据加载失败');return r.json()}
+function initTemplates(){
+ const preset=(name,auto,fields,need)=>({name,auto,need,fields:hub.metrics.map((m,i)=>({on:fields.includes(i),limit:50,lock:false}))})
+ const old=JSON.parse(localStorage.getItem('live-templates')||'null')
+ T=old?.T||[preset('综合五选三',false,[0,1,3,5,6],3),preset('自动 · 主播适配',true,[0,1,3,5,6],3)]
+ selected=old?.selected||0;update()
+}
+function update(){
+ localStorage.setItem('live-templates',JSON.stringify({T,selected}))
+ $('tpl').innerHTML=T.map((t,i)=>opt(i,t.name,i===selected)).join('')
+}
+$('tpl').onchange=()=>{selected=+$('tpl').value;update();render()}
+$('edit').onclick=()=>{
+ const t=T[selected];$('name').value=selected<2?'':t.name;$('need').value=t.need;$('rule').value=t.auto?'auto':'manual'
+ $('editor').innerHTML=t.fields.map((f,i)=>'<label><input type=checkbox '+(f.on?'checked':'')+'>'+esc(hub.metrics[i])+'<input type=number min=0 max=10000 step=any value="'+f.limit+'">%<input type=checkbox '+(f.lock?'checked':'')+'>锁定</label>').join('')
+ $('del').disabled=selected<2;$('save').disabled=selected<2;$('msg').textContent=selected<2?'内置模板可输入新名称后另存为。':'';$('modal').showModal()
+}
+function store(copy){
+ const name=$('name').value.trim(),need=+$('need').value,auto=$('rule').value==='auto',fields=[...$('editor').children].map(l=>{const [a,b,c]=l.children;return {on:a.checked,limit:b.valueAsNumber,lock:c.checked}})
+ if(!name||T.some((t,i)=>t.name===name&&(copy||i!==selected))||!Number.isInteger(need)||need<1||need>fields.filter(f=>f.on).length||fields.some(f=>!Number.isFinite(f.limit)||f.limit<0||f.limit>10000))return $('msg').textContent='请检查名称、阈值和最低命中数。'
+ if(copy)selected=T.length
+ T[selected]={name,need,auto,fields};update();$('modal').close();render()
+}
+$('save').onclick=()=>store(false);$('copy').onclick=()=>store(true);$('close').onclick=()=>$('modal').close()
+$('del').onclick=()=>{if(selected>=2&&confirm('删除这个模板？')){T.splice(selected,1);selected=0;update();$('modal').close();render()}}
+for(let k of ['all','none'])$(k).onclick=()=>{for(const l of $('editor').children)l.firstChild.checked=k==='all'}
+function calc(){
+ const history=hub.metrics.map(()=>[]),changes=hub.metrics.map(()=>[]),t=T[selected]
+ records={}
+ for(const d of dates){
+  const vals=P.days[d],items=vals.map((v,i)=>{
+   const pre=history[i].slice(-7),base=pre.length===7?pre.reduce((s,x)=>s+x[1],0)/7:null,delta=base&&v!=null?v/base-1:null,f=t.fields[i],a=changes[i].slice(-30).sort((a,b)=>a-b)
+   const auto=t.auto&&!f.lock&&a.length>=7
+   const threshold=auto?Math.max(10,Math.min(200,Math.round(a[Math.ceil(.8*a.length)-1]*1000)/10)):f.limit
+   if(v>0)history[i].push([d,v]);if(delta!=null)changes[i].push(delta)
+   return {v,base,delta,threshold,pre,auto,hit:f.on&&delta!=null&&delta*100>threshold+1e-9}
+  })
+  const hits=items.filter(x=>x.hit).length
+  records[d]={items,hits,alert:hits>=t.need}
+ }
+}
+const makeups=d=>P.events.filter(x=>x.kind==='化妆'&&x.date===d)
+function tuning(d){const x=P.events.find(e=>e.kind==='调试'&&e.date<=d&&e.reason!=='同日后续已替换');return x&&(!x.end||x.end>=d)?x:null}
+const lessons=d=>P.lessons.filter(x=>x.date===d),live=d=>P.days[d]?.[2]>0,allDates=()=>[...new Set([...dates,...P.events.map(e=>e.date),...P.lessons.map(e=>e.date),...Object.keys(P.notes)])].sort().reverse()
+const fields=()=>hub.metrics.map((x,i)=>opt(i,x,i===metric)).join(''),cards=L=>'<div class=cards>'+L.map(([n,v])=>'<div><small>'+esc(n)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>'
+function go(mode,d=''){location.hash=[id,mode,d||month].join('/')}
+function bind(){document.querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>go('day',el.dataset.date))}
+function monthBar(){
+ return '<div class="tools"><button id="backM">‹</button><input type="month" id="mo" value="'+month+'" min="2026-01" max="2026-12"><button id="nextM">›</button><select id="metric">'+fields()+'</select><small>前 7 次正值基线 · 至少命中 '+T[selected].need+' 项</small></div>'
+}
+function wireMonth(mode){
+ const shift=n=>{const d=new Date(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);go(mode,d.toISOString().slice(0,7))}
+ $('backM').disabled=month==='2026-01';$('nextM').disabled=month==='2026-12'
+ $('backM').onclick=()=>shift(-1);$('nextM').onclick=()=>shift(1)
+ $('mo').onchange=()=>{if($('mo').value&&$('mo').validity.valid)go(mode,$('mo').value)}
+ $('metric').onchange=()=>{metric=+$('metric').value;render()}
+ bind()
+}
+let trendOpen=true
+function mountTrend(days){
+ const el=$('trend'),plot=$('linePlot')
+ el.open=trendOpen
+ el.ontoggle=()=>{trendOpen=el.open}
+ const items=days.map(d=>records[d]?.items[metric])
+ const max=Math.max(0,...items.flatMap(x=>[x?.v??0,x?.base??0]))
+ const step=Math.pow(10,Math.floor(Math.log10(max||1))-1)
+ const top=max?Math.ceil(max/step/4)*4*step:1
+ function paint(){
+  const w=plot.clientWidth
+  if(!w||!plot.isConnected)return
+  const left=Math.min(w*.25,Math.max(52,fmt(top).length*7+14)),gap=(w-left-16)/(days.length-1)
+  const X=i=>left+i*gap,Y=v=>182-158*v/top
+  let g='<svg aria-label="整月每日实际值与前七次正值均线" viewBox="0 0 '+w+' 220">'
+  for(let j=0;j<=4;j++){
+   const v=top*j/4
+   g+='<path stroke="#e4ebf0" d="M'+left+' '+Y(v)+'H'+(w-12)+'"/><text x="'+(left-9)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+  }
+  for(const field of ['base','v']){
+   const base=field==='base',color=base?'#647fb8':'#078574'
+   let path='',dots='',connected=false
+   items.forEach((it,i)=>{
+    const val=it?.[field]
+    if(val==null){connected=false;return}
+    const x=X(i),y=Y(val),hot=live(days[i])&&records[days[i]].alert,dim=document.querySelectorAll('#month .day')[i].classList.contains('dim')
+    path+=(connected?'L':'M')+x+' '+y;connected=true
+    if(!base)dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(dim?2:hot?5:3.6)+'" fill="'+(dim?'#bacdd1':hot?'#dc8a16':color)+'" stroke="white" stroke-width="1.3"/>'
+   })
+   g+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+(base?1.8:2.6)+'" stroke-linejoin="round" '+(base?'stroke-dasharray="5 5"':'')+'/>'+dots
+  }
+  days.forEach((d,i)=>{
+   const x=X(i)
+   if(i%Math.max(1,Math.ceil(26/gap))===0)g+='<text x="'+x+'" y="205" text-anchor="middle">'+d.slice(8)+'</text>'
+   g+='<rect class="cursor" role="button" tabindex="0" aria-label="'+d+' '+fmt(items[i]?.v)+'" data-i="'+i+'" x="'+(x-gap/2)+'" y="8" width="'+gap+'" height="205"/>'
+  })
+  plot.innerHTML=g+'</svg><div hidden id="tip"></div>'
+  const tip=$('tip')
+  plot.querySelectorAll('rect').forEach(zone=>{
+   const i=+zone.dataset.i,d=days[i],v=items[i]
+   zone.onmouseenter=zone.onfocus=()=>{
+    const tags=[makeups(d).length?'化妆':'',P.events.some(e=>e.date===d&&e.kind==='调试')?'新调试':'',lessons(d).length?'才艺课':'',P.notes[d]?.mark?'★ 清晰版':''].filter(Boolean)
+    tip.textContent=d+'　'+(live(d)?'开播':d>cutoff?'待更新':'未确认开播')+'\n'+hub.metrics[metric]+'　'+fmt(v?.v)+'\n前 7 次均值　'+fmt(v?.base)+'\n相对增幅　'+pct(v?.delta)+(tags.length?'\n'+tags.join(' · '):'')
+    tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(i)+(X(i)>w/2?-tip.offsetWidth-12:12)))+'px'
+   }
+   zone.onmouseleave=zone.onblur=()=>tip.hidden=true
+   zone.onclick=()=>go('day',d)
+   zone.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zone.onclick()}}
+  })
+ }
+ const ro=new ResizeObserver(()=>{if(plot.isConnected)paint();else ro.disconnect()})
+ ro.observe(plot);paint()
+}
+function calendar(){
+ const first=month+'-01',last=day(new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).toISOString().slice(0,10),-1),days=Array.from({length:+last.slice(8)},(_,i)=>day(first,i))
+ const count=fn=>days.filter(fn).length
+ let grid=['一','二','三','四','五','六','日'].map(x=>'<div class="week">周'+x+'</div>').join('')+'<i></i>'.repeat((new Date(first).getUTCDay()+6)%7)
+ for(const d of days){
+ const r=records[d],x=r?.items[metric],mk=makeups(d),ts=P.events.filter(e=>e.kind==='调试'&&e.date===d),cs=lessons(d),note=P.notes[d],mark=note?.mark,hit=r?.alert&&live(d)
+ const ok=!filter||({'异动':hit,'化妆':mk.length,'新调试':ts.length,'才艺课':cs.length,'清晰版':mark,'开播':live(d)})[filter]
+ grid+='<button data-date="'+d+'" class="day '+(ok?'':'dim ')+(mark?'mark ':'')+(live(d)?'':'quiet')+'"><div class="line"><b>'+Number(d.slice(8))+(mark?' ★':'')+'</b><small>'+(live(d)?fmt(P.days[d][2],2)+' h':d>cutoff?'待更新':P.days[d]?.[2]===0?'未开播':'时长缺失')+'</small></div><div class="line"><strong>'+fmt(x?.v)+'</strong><small class="'+(x?.delta>0?'up':'down')+'">'+(x?.delta!=null?pct(x.delta):'')+'</small></div><div>'+(mk.length?badge('妆 '+mk.length):'')+(ts.length?badge('调 '+ts.length,'blue'):'')+(cs.length?badge('课 '+cs.length,'purple'):'')+(hit?badge('异动 '+r.hits,'gold'):'')+'</div></button>'
+ }
+ $('main').innerHTML=cards([['开播日 · 时长大于 0',count(live)+' 天'],['模板异动日',count(d=>live(d)&&records[d].alert)+' 天'],['化妆 / 完成调试',P.events.filter(x=>x.date.startsWith(month)&&x.kind==='化妆').length+' / '+P.events.filter(x=>x.date.startsWith(month)&&x.kind==='调试').length],['学员签到确认',P.lessons.filter(x=>x.date.startsWith(month)&&x.status==='已到课').length+' 节']])+'<section>'+monthBar()+'<details id="trend"><summary><b>'+esc(hub.metrics[metric])+' · 月度趋势</b><small><i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#b97612">● 模板异动日</span></small></summary><div id="linePlot" class="plot"></div><small>悬停查看数值，点击日期进入复盘。缺失值断线，真实 0 保留。筛选会突出匹配点，趋势保留整月。</small></details><div class="line"><b>'+esc(hub.metrics[metric])+' · 每日表现</b><div>'+['','开播','异动','化妆','新调试','才艺课','清晰版'].map(x=>'<button data-f="'+x+'" class="'+(x===filter?'active':'')+'">'+(x||'全部')+'</button>').join(' ')+'</div></div><div class=wide><div id=month>'+grid+'</div></div><p class="muted pad">单击日期进入复盘 · 课标记包含报名和历史签到，点开查看状态。化妆和调试仅接入 12 月记录，调试标记仅指当日新完成。筛选后未匹配日期置灰。</p></section>'
+ mountTrend(days);wireMonth('cal');document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;calendar()})
+}
+function courseRows(L){
+ return '<div class=wide><table><tr><th>上课日</th><th>课程 / 教师</th><th>签到依据</th><th>当日</th><th>次日</th><th>课后 3 日均值</th><th>较课前 7 次</th></tr>'+L.map(x=>{
+ const d=x.date,post=[1,2,3].map(n=>P.days[day(d,n)]?.[metric]),pre=dates.filter(k=>k<d&&P.days[k][metric]>0).slice(-7)
+ const avg=x.status==='已到课'&&post.every(n=>n!=null)?post.reduce((a,b)=>a+b)/3:null,base=pre.length===7?pre.reduce((s,k)=>s+P.days[k][metric],0)/7:null
+ return '<tr class=pick data-date="'+d+'"><td>'+d+'</td><td>'+esc(x.kind)+' · '+esc(x.name||x.teacher)+'<br><small>'+esc(x.site)+' '+esc(x.teacher)+'</small></td><td>'+badge(x.status,x.status==='已到课'?'':'gold')+' '+esc(x.stamp)+(x.flag?'<br><small>签到表标记异常</small>':'')+'</td><td>'+fmt(P.days[d]?.[metric])+'</td><td>'+fmt(post[0])+'</td><td>'+fmt(avg)+'</td><td>'+pct(avg!=null&&base?avg/base-1:null)+'</td></tr>'
+ }).join('')+'</table></div>'
+}
+function courseSummary(L){
+ const confirmed=L.filter(x=>x.status==='已到课'),groups=new Map()
+ for(const x of confirmed){
+  const k=x.kind||'未分类';if(!groups.has(k))groups.set(k,new Set());groups.get(k).add(x.date)
+ }
+ const items=[...groups].map(([k,D])=>{
+  const values=[]
+  for(const d of D){
+   const prev=dates.filter(t=>t<d&&P.days[t][metric]>0).slice(-7),post=[1,2,3].map(n=>P.days[day(d,n)]?.[metric])
+   if(prev.length===7&&post.every(v=>v!=null))values.push(post.reduce((a,b)=>a+b,0)/3/(prev.reduce((a,t)=>a+P.days[t][metric],0)/7)-1)
+  }
+  values.sort((a,b)=>a-b);const n=values.length,med=n?(values[n>>1]+values[(n-1)>>1])/2:null
+  return '<div><small>'+esc(k)+' · 同日去重 '+D.size+' 天</small><strong>'+pct(med)+'</strong><small>课后 3 日增幅中位数 · '+n+' 次可比</small></div>'
+ })
+ return '<p class="muted">学员签到 '+confirmed.length+' 节　/　待核对 '+L.filter(x=>x.status==='待核对').length+' 条　/　仅签到表 '+L.filter(x=>x.status==='仅签到表').length+' 条</p><div class="cards pad">'+items.join('')+'</div>'
+}
+function courses(){
+ const L=P.lessons.filter(x=>x.date.startsWith(month))
+ $('main').innerHTML='<section><h2>才艺课程 · '+L.length+' 条记录</h2>'+monthBar()+courseSummary(L)+'<p class=callout>点击课程查看当日复盘。学员签到为 1、有签到时间且“是否签到”为是才计入到课。独立签到表的异常标记另列。后 3 日均值需数据完整，变化仅供观察。</p>'+courseRows(L)+'</section>'
+ wireMonth('course')
+}
+function stars(){
+ const L=allDates().filter(d=>P.notes[d]?.mark)
+ $('main').innerHTML='<section><h2>★ 清晰版 · '+L.length+' 个参考日</h2><p class=muted>点击记录进入复盘，可选择其他日期对照。</p>'+L.map(d=>'<p class=pad><button data-date="'+d+'">'+d+(P.notes[d].primary?' · 首选':'')+'</button>　'+esc(P.notes[d].note)+'</p>').join('')+'</section>';bind()
+}
+function graph(d){
+ let L=Array.from({length:15},(_,i)=>day(d,i-7)),v=L.map(x=>P.days[x]?.[metric]),max=Math.max(1,...v.filter(n=>n!=null)),X=i=>55+70*i,Y=n=>156-126*n/max
+ let g='<svg viewBox="0 0 1090 200" style="min-width:850px"><rect x="514" width="62" height="195" fill="#edf6f4"/><path d="M15 156 H1080" stroke="#d1dae3"/>'
+ v.forEach((n,i)=>{let x=X(i),y=Y(n)
+ if(n!=null&&v[i-1]!=null)g+='<path d="M'+X(i-1)+' '+Y(v[i-1])+' L'+x+' '+y+'" stroke="#088476" stroke-width="3"/>'
+ if(n!=null)g+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(i===7?'#d89d39':'#088476')+'"/>'
+ g+='<text x="'+x+'" y="'+(n==null?138:y-10)+'" text-anchor="middle" font-size="12">'+fmt(n)+'</text><text x="'+x+'" y="181" text-anchor="middle" fill="#637889" font-size="13">'+(i===7?'当天':L[i].slice(5))+'</text>'})
+ return g+'</svg>'
+}
+function photos(d,box,editable){
+ const t=tuning(d),L=[...makeups(d),...(t&&!t.reason?[t]:[])]
+ box.innerHTML='<div class=line><b>'+d+'</b><small>'+L.length+' 条可关联服务</small></div><select class=pad></select><div class=pic>暂无服务图片</div><div class=idx></div><small class=caption></small>'
+ const sel=box.querySelector('select'),pic=box.querySelector('.pic'),bar=box.querySelector('.idx'),caption=box.querySelector('.caption')
+ if(!L.length){sel.hidden=true;return}
+ sel.innerHTML=L.map((r,i)=>opt(i,r.kind+' · '+r.person+' · '+r.slot+' '+r.style,false)).join('')
+ const version=token
+ let number=0
+ async function show(i){
+ const r=L[sel.value],key=r.id+'#'+i,request=++number
+ bar.replaceChildren();caption.textContent=r.date+' · '+r.kind+' · '+r.photos+' 张'
+ if(!r.photos){pic.textContent='该记录没有上传图片';return}
+ for(let j=0;j<r.photos;j++){const b=document.createElement('button');b.textContent='图 '+(j+1);b.className=j===i?'active':'';b.onclick=()=>show(j);bar.append(b)}
+ if(editable){const b=document.createElement('button');const label=()=>b.textContent=draft.photos.includes(key)?'★ 已标此图':'☆ 标此图';label();b.onclick=()=>{if(draft.photos.includes(key))draft.photos=draft.photos.filter(x=>x!==key);else{draft.photos.push(key);$('mark').checked=true}label();$('feedback').textContent='点击保存标注后生效'};bar.append(b)}
+ pic.textContent='从飞书读取中…'
+ try{const {url}=await api('photo',{id:r.id,index:i});if(version!==token||request!==number)return
+ const img=new Image();img.src=url;img.onclick=()=>{$('big').src=url;$('light').showModal()};img.onerror=()=>pic.textContent='暂不支持该图片格式';pic.replaceChildren(img)
+ }catch{if(request===number)pic.textContent='图片读取失败，点击图号重试'}
+ }
+ const right=box.id==='right'&&d===location.hash.split('/').at(-1);const fav=(P.notes[d]?.photos||[]).find(k=>L.some(r=>(right?r.kind==='调试':r.kind==='化妆')&&k.startsWith(r.id+'#')))
+ sel.value=String(fav?L.findIndex(r=>fav.startsWith(r.id+'#')):right&&t&&!t.reason?L.length-1:0)
+ sel.onchange=()=>show(0);show(fav?Number(fav.split('#')[1]):0)
+}
+function detail(d){
+ const days=allDates().filter(live),before=days.find(x=>x<d),after=days.filter(x=>x>d).at(-1),r=records[d],t=tuning(d)
+ draft=structuredClone(P.notes[d]||{mark:false,primary:false,photos:[],note:''})
+ ref=d
+ const refs=allDates().filter(x=>makeups(x).length||tuning(x)||P.notes[x]?.mark)
+ const display=x=>x===d?'当日调试 / 化妆':x+(P.notes[x]?.primary?' ★ 首选':P.notes[x]?.mark?' ★ 清晰版':'')
+ $('main').innerHTML='<div class=line><div class=tools><button id=calendarBack>← 返回月历</button><h2>'+d+'　'+(live(d)?'直播日复盘':d>cutoff?'后台待更新':'当日档案')+'</h2></div><div>'+(before?'<button data-date="'+before+'">上一开播日</button>':'')+(after?'<button data-date="'+after+'">下一开播日</button>':'')+'</div></div>'+
+ cards([['有效开播时长',fmt(P.days[d]?.[2],2)+' h'],['场观',fmt(P.days[d]?.[1],1)],['直播流水',fmt(P.days[d]?.[0],0)],['模板命中',r?r.hits+' / '+T[selected].fields.filter(f=>f.on).length+(r.alert?' · 异动':''):'—']])+
+ '<section><div class=line><h2>图片对照</h2><div>右侧参考　<select id=ref>'+[d,...refs.filter(x=>x!==d)].map(x=>opt(x,display(x),x===d)).join('')+'</select></div></div><p class=callout>当天化妆 '+makeups(d).length+' 次　·　'+(t?esc(t.reason||'生效调试师 '+t.person+'，自 '+t.date+' 起'):'未找到已生效的调试')+'　·　按日关联，无法确认与具体开播时刻的先后。</p><div class=pair><div id=left></div><div id=right></div></div></section>'+
+ '<section><div class=tools><label><input id=mark type=checkbox> ★ 清晰版</label><label><input id=primary type=checkbox> 设为首选参考</label><button id=saveMark class=primary>保存标注</button><small id=feedback></small></div><textarea id=note maxlength=1000 placeholder="记录妆容、灯光或课程复盘意见"></textarea><small id=saved></small></section>'+
+ '<section><div class=line><h2>日数据趋势</h2><select id=metric>'+fields()+'</select></div><div id=curve class=wide></div><div id=pre class=callout></div><div class=wide><table><thead><tr><th>指标</th><th>当天</th><th>前 7 次均值</th><th>变化</th><th>增长阈值</th><th>判断</th></tr></thead><tbody id=matrix></tbody></table></div></section><section><h2>当日才艺课程</h2><div id=classList></div></section>'
+ $('calendarBack').onclick=()=>go('cal',d.slice(0,7))
+ const panels=()=>{photos(d,$('left'),true);photos(ref,$('right'),ref===d)}
+ panels();$('ref').onchange=()=>{ref=$('ref').value;photos(ref,$('right'),ref===d)}
+ $('mark').checked=draft.mark;$('primary').checked=draft.primary;$('note').value=draft.note
+ $('primary').onchange=()=>{if($('primary').checked)$('mark').checked=true}
+ $('mark').onchange=()=>{if(!$('mark').checked)$('primary').checked=false}
+ const saved=()=>{$('saved').textContent=P.notes[d]?'上次保存 '+new Date(P.notes[d].time).toLocaleString()+' · '+P.notes[d].by+' · 标图 '+P.notes[d].photos.length+' 张 · '+P.notes[d].template.name:'标注保存在本机，不会回写飞书'}
+ saved()
+ $('saveMark').onclick=async()=>{
+ const mark=$('mark').checked
+ try{const result=await api('save',{day:d,mark,primary:$('primary').checked,note:$('note').value,photos:mark?draft.photos:[],template:{...T[selected],applied:r?.items.map(x=>x.threshold)}})
+ if(!location.hash.endsWith(d)||result==null)return
+ P.notes=result;draft=structuredClone(P.notes[d]);$('feedback').textContent='已保存';saved();panels()}catch{$('feedback').textContent='保存失败，请重试'}}
+ function trend(){
+ $('curve').innerHTML=graph(d)
+ const x=r?.items[metric];$('pre').textContent='基线取值　'+(x?.pre.map(([day,v])=>day.slice(5)+' · '+fmt(v)).join('　 /　 ')||'无可比数据')
+ $('matrix').innerHTML=hub.metrics.map((m,i)=>{
+ const y=r?.items[i],on=T[selected].fields[i].on
+ return '<tr class=pick data-index="'+i+'"><td>'+esc(m)+'</td><td>'+fmt(y?.v,i)+'</td><td>'+fmt(y?.base,i)+'</td><td>'+pct(y?.delta)+'</td><td>'+(on&&y?y.threshold+'% '+(y.auto?'自动':'固定'):'—')+'</td><td>'+(!on?'未启用':y?.delta==null?'数据不足':y.hit?badge('异动','gold'):'未命中')+'</td></tr>'}).join('')
+ document.querySelectorAll('[data-index]').forEach(el=>el.onclick=()=>{$('metric').value=el.dataset.index;$('metric').onchange()})
+ $('classList').innerHTML=lessons(d).length?courseRows(lessons(d)):'当日无课程记录'
+ }
+ $('metric').onchange=()=>{metric=+$('metric').value;trend()};trend();bind()
+}
+function render(){
+ token++;calc()
+ const [,mode,x]=location.hash.slice(1).split('/')
+ month=x?.slice(0,7)||'2026-12'
+ for(const k of ['cal','course','star'])$(k).className=k===(mode==='day'?'cal':mode)?'active':''
+ if(mode==='day')detail(x);else if(mode==='course')courses();else if(mode==='star')stars();else calendar()
+}
+async function route(){
+ const u=location.hash.slice(1).split('/')[0]
+ if(!/^#\d+\/(?:(?:cal|course|star)\/2026-(?:0[1-9]|1[012])|day\/2026-(?:0[1-9]|1[012])-(?:0[1-9]|[12]\d|3[01]))$/.test(location.hash)){location.replace('#'+hub.list[0][0]+'/cal/2026-12');return}
+ if(!hub.list.some(x=>x[0]===u)){location.replace('#'+hub.list[0][0]+'/cal/2026-12');return}
+ if(u!==id){
+ const data=await api('load',{host:u});if(location.hash.slice(1).split('/')[0]!==u)return
+ id=u;P=data;dates=Object.keys(P.days).sort()
+ $('person').textContent=(P.nickname||'主播')+'　·　'+u
+ $('sub').textContent='服务 '+P.events.length+' 条　 /　课程 '+P.lessons.length+' 条　 /　按自然日复盘'
+ }
+ $('error').textContent='';render();window.scrollTo(0,0)
+}
+async function init(){
+ hub=await api('list');initTemplates()
+ for(const k of ['cal','course','star'])$(k).onclick=()=>go(k)
+ $('query').oninput=()=>{$('matches').innerHTML=hub.list.filter(([u,n])=>(u+' '+n).includes($('query').value)).slice(0,30).map(([u,n])=>opt(u,n,false)).join('')}
+ $('query').oninput()
+ $('go').onclick=()=>{const q=$('query').value.trim(),u=hub.list.find(x=>x[0]===q)||hub.list.find(x=>q&&x[1]===q)
+ if(!u){$('error').textContent='请选择列表中的主播编号';return}
+ $('query').value='';location.hash=u[0]+'/cal/'+month}
+ $('query').onkeydown=e=>{if(e.key==='Enter')$('go').click()}
+ $('example').onclick=()=>location.hash=hub.list[0][0]+'/cal/2026-12'
+ window.onhashchange=route;await route()
+}
+init().catch(e=>$('error').textContent=e.message)
+</script></html>

@@ -11,6 +11,7 @@ def build(target, packed):
         return json.dumps(text,ensure_ascii=False).replace('<',r'\u003c')
     ops=panel('view.html','const bytes=','window.shiftPage=', 'const [a,R,chart]=await parent.shared')
     artist=panel('artist.html','const [metrics,E]=','const $=',"""const [metrics,E]=await parent.artistData()
+const anonymous=(await parent.shared)[2].peers
 if(!E.length){document.querySelector('main').textContent='筛选范围内暂无化妆事件';return}""")
     text=read('combined.html').replace('OPS_PANEL',ops).replace('ARTIST_PANEL',artist).replace('SHARED_PAYLOAD',packed)
     target.write_text(text,encoding='utf8')

@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>服务分析 · 权限管理</title>
+<style>
+body{margin:0;background:#f4f7fa;font:14px/1.6 "Microsoft YaHei",sans-serif;color:#183047}
+header{background:#132f42;color:white;padding:10px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header strong{font-size:17px}header span{margin-right:auto;color:#bfece4}button,input,select{font:inherit;padding:7px 12px;border:1px solid #d0dde5;border-radius:8px;background:white;color:#17394c}button{cursor:pointer}button.on{color:white;background:#00796e;border-color:#00796e}
+main{max-width:1150px;margin:22px auto;padding:0 20px}section{background:white;border:1px solid #dce7ed;border-radius:16px;padding:20px;margin:16px 0;overflow:auto}
+h2{font-size:19px;margin:0 0 8px}small,p{color:#597285}table{width:100%;text-align:left;border-collapse:collapse;margin-top:16px}td,th{padding:11px;border-bottom:1px solid #edf2f5}th{background:#f4f8fa}b{color:#008477}iframe{border:0;width:100%;height:calc(100vh - 61px)}#message{padding:16px 3%}a{color:#037569}#demo{background:#fff0c5;color:#633f12;padding:7px 3%}#demo a{margin-left:12px}
+</style>
+<div hidden id="demo">本地模拟 · 仅用于体验权限，数据与账号均为虚构。<a href="?demo=4">管理员</a><a href="?demo=1">运营</a><a href="?demo=2">化妆师</a><a href="?demo=5">管理层</a><a href="?demo=3">未授权用户</a></div>
+<header><strong>服务表现分析</strong><span id="who"></span><a id="evidence" href="/evidence" hidden style="color:white">服务图片与调试归属</a><button id="view"  hidden>查看分析</button><button id="manage" hidden>权限管理</button></header>
+<div id="message">正在核验身份…</div><iframe hidden id="board"></iframe>
+<main hidden id="panel">
+<section><h2>分析访问权限</h2><p>沿用飞书身份。这里只调整分析看板访问，不改变预约权限。运营按当前绑定查看，化妆师需核对历史姓名，管理层仅全局查看。请勿绑定有重名歧义的档案。</p>
+<input placeholder="查找姓名或编号" id="search"> <select id="filter"><option value="">全部角色</option><option>运营</option><option>化妆师</option><option>管理层只读</option></select> <span id="total"></span>
+<table><thead><tr><th>飞书姓名</th><th>角色 / 档案</th><th>可见范围</th><th>状态</th><th>操作</th></tr></thead><tbody id="roster"></tbody></table></section>
+<section><h2>最近 30 次授权变更</h2><table><thead><tr><th>时间（UTC）</th><th>操作者</th><th>目标身份</th><th>历史姓名</th><th>操作</th></tr></thead><tbody id="logs"></tbody></table></section></main>
+<script>
+const $=id=>document.getElementById(id),demo=false
+let db,stamp,serial=0,busy=false
+$('demo').hidden=!demo
+async function api(action,extra={}){
+ const r=await fetch('/api/analysis'+(demo?location.search:''),{method:'POST',headers:{'Content-Type':'application/json','X-Booking':'1'},body:JSON.stringify({action,...extra}),cache:'no-store'})
+ const x=await r.json();if(!r.ok)throw Error(r.status===401?'请先通过预约系统完成飞书核验并选择身份。':x.error||'无权访问');return x
+}
+function lock(e){
+ serial++;stamp=null;$('board').srcdoc='';db=null
+ for(const k of ['board','panel','view','manage','evidence'])$(k).hidden=true
+ $('roster').replaceChildren();$('logs').replaceChildren()
+ $('message').hidden=false;$('message').textContent=e.message+'　'
+ const link=document.createElement('a');link.href=demo?location.href:'/';link.textContent=demo?'重新检查':'返回预约工作台';$('message').append(link)
+}
+function render(){
+ const rows=db.users.filter(x=>(!$('filter').value||$('filter').value===x.role)&&(x.name+' '+x.code).includes($('search').value.trim()))
+ $('total').textContent=rows.filter(x=>x.active).length+' / '+rows.length+' 个身份已开通'
+ $('roster').replaceChildren()
+ for(const x of rows){
+  const tr=$('roster').insertRow()
+  for(const v of [x.name,x.role+' '+x.code,x.artist?(x.alias||'待绑定历史姓名'):x.role==='运营'?'当前绑定主播':'全局数据',x.active?'已开通':'未开通'])tr.insertCell().textContent=v
+  const cell=tr.insertCell(),select=document.createElement('select')
+  if(x.artist&&!x.active){select.add(new Option('选择本人',''));for(let alias of db.aliases)select.add(new Option(alias,alias));cell.append(select)}
+  const b=document.createElement('button');b.textContent=x.active?'关闭权限':'开通';if(!x.active)b.className='on'
+  b.onclick=async()=>{
+   if(x.artist&&!x.active&&!select.value)return alert('请核对并选择本人历史姓名')
+   if(!confirm(b.textContent+' · '+x.name+' · '+x.role+' '+(select.value||x.alias)+'？'))return
+   b.disabled=true
+   try{await api('set',{id:x.id,enabled:!x.active,alias:select.value});await show(true)}catch(e){alert(e.message);b.disabled=false}
+  };cell.append(b)
+ }
+ $('logs').replaceChildren()
+ for(const x of db.history){const r=$('logs').insertRow();for(const v of [x.at,x.actor,x.target,x.alias,x.action])r.insertCell().textContent=v}
+}
+async function show(manage){
+ const id=++serial
+ try{
+ const x=await api(manage?'list':'open')
+ if(id!==serial)return
+ $('message').hidden=true;$('panel').hidden=!manage;$('board').hidden=manage||!x.html
+ $('view').className=manage?'':'on';$('manage').className=manage?'on':''
+ if(manage){db=x;render();stamp=x.stamp;return}
+ $('who').textContent=x.name+' · '+x.role
+ $('evidence').hidden=!x.hasEvidence;$('manage').hidden=!x.admin;$('view').hidden=!x.admin
+ stamp=x.stamp;$('board').srcdoc=x.html
+ if(!x.html){$('message').hidden=false;$('message').textContent='暂无当前身份可见的服务记录。'}
+ }catch(e){if(id===serial)lock(e)}
+}
+$('view').onclick=()=>show(false);$('manage').onclick=()=>show(true)
+$('search').oninput=render;$('filter').onchange=render
+async function recheck(){
+ if(busy||!stamp)return
+ const id=serial;busy=true
+ try{const x=await api('status');if(id===serial&&stamp!==x.stamp){$('board').srcdoc='';await show(!$('panel').hidden)}}catch(e){if(id===serial)lock(e)}finally{busy=false}
+}
+setInterval(recheck,30000);window.onfocus=recheck
+window.onpageshow=e=>{if(e.persisted)location.reload()}
+show(false)
+</script>

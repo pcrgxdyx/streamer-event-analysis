@@ -28,6 +28,7 @@ section{margin-bottom:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:
 </div></div></main><script>
 (async()=>{
 const [metrics,E]=await new Response(new Blob([Uint8Array.from(atob('ARTIST_DATA'),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+const anonymous=typeof peerStats==="undefined"?null:peerStats
 const $=id=>document.getElementById(id),node=(tag,text)=>{let x=document.createElement(tag);x.textContent=text??'';return x}
 const pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%',rate=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—',color=v=>v==null||v===0?'#72869a':v>0?'#087e70':'#bd5944'
 const fmt=x=>x==null?'—':metric==='进直播间转化率'?(100*x).toFixed(2)+'%':x.toLocaleString('zh',{maximumFractionDigits:2})
@@ -108,7 +109,7 @@ function hosts(){
  const query=$('hostQuery').value.trim(),mode=$('show').value
  const others=new Map(group(pool.filter(e=>e[4]!==artist&&e[4]!=='未登记'),1))
  const all=group(own,1).map(([u,L])=>{
- let s=stat(L),o=stat(others.get(u)||[]),ok=s.n>=min&&o.n>=min&&artist!=='未登记',better=ok&&s.mid>0&&s.pos>s.n/2&&s.mid>o.mid
+ let s=stat(L),o=anonymous?anonymous[JSON.stringify([u,$('site').value,style,metric,h,$('isolated').checked])]||{n:0,mid:null}:stat(others.get(u)||[]),ok=s.n>=min&&o.n>=min&&artist!=='未登记',better=ok&&s.mid>0&&s.pos>s.n/2&&s.mid>o.mid
  return {u,L,s,o,ok,better}
  }).filter(x=>(mode==='all'||(mode==='better'?x.better:x.s.n>=min))&&(x.u.includes(query)||x.L.some(e=>e[5].includes(query)))).sort((a,b)=>b.better-a.better||b.s.n-a.s.n||b.s.mid-a.s.mid)
  const table=node('table'),head=table.createTHead().insertRow(),body=table.createTBody()
@@ -118,7 +119,7 @@ function hosts(){
  let first
  for(const {u,L,s,o,ok,better} of all){
  const row=body.insertRow()
- const vs=[L[0][5]+' · '+u,s.n+' / '+s.total,rate(s.pos,s.n),pct(s.mid),pct(o.mid)+' ('+o.n+'次)',ok?((s.mid-o.mid)*100).toFixed(1)+' 个百分点':'—',better?'优先复盘':s.n<min?'样本少':!ok?'对照不足':'持续观察']
+ const vs=[L[0][5]+' · '+u,s.n+' / '+s.total,rate(s.pos,s.n),pct(s.mid),anonymous&&!o.n?'对照不足':pct(o.mid)+' ('+o.n+'次)',ok?((s.mid-o.mid)*100).toFixed(1)+' 个百分点':'—',better?'优先复盘':s.n<min?'样本少':!ok?'对照不足':'持续观察']
  vs.forEach((v,i)=>{let cell=row.insertCell();cell.textContent=v;if(i===3)cell.style.color=color(s.mid);if(i===6&&better)cell.style.color='#008676'})
  row.onclick=()=>{
  body.querySelector('.chosen')?.classList.remove('chosen');row.className='chosen';host=u;records=L

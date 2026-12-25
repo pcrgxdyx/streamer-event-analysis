@@ -163,7 +163,7 @@ function operations(groups,qualified,total){
  const need=active().need||1, matched=[...groups.values()].filter(l=>l.some(e=>e.hits.length>=need))
  const order=(x,y)=>y.hits.length-x.hits.length||y.r[3].localeCompare(x.r[3])
  const list=($('scope').value==='all'?[...groups.values()]:matched).map(L=>L.sort(order)).sort((x,y)=>order(x[0],y[0]))
- $('info').textContent=a.事件范围.join(' 至 ')+'　 /　按事件登记运营筛选　 /　'+groups.size+' 位主播中 '+matched.length+' 位达标　 ·　'+qualified+' / '+total+' 次事件达标'
+ $('info').textContent=a.事件范围.join(' 至 ')+(chart.currentBinding?'　 /　按当前绑定　 /　':'　 /　按事件登记运营筛选　 /　')+groups.size+' 位主播中 '+matched.length+' 位达标　 ·　'+qualified+' / '+total+' 次事件达标'
  $('roster').textContent=list.length+' 位 · 按单次命中项数排序'
  const ol=$('opList');ol.replaceChildren()
  $('focusPanel').hidden=!list.length
