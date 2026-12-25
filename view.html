@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8><title>主播事件观察</title><style>body{margin:4%;font:15px "Microsoft Yahei";color:#163448;background:#f3f7fa}header{background:#103346;color:white;padding:22px 30px;border-radius:18px}b{color:#098577}select,input,button{font:inherit;padding:9px;margin:12px 6px 12px 0;border:1px solid #aac2ce;border-radius:7px;background:white}table{background:white;border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:11px;border-bottom:1px solid #e3ecf0}th{background:#dcebea;position:sticky;top:0}small{color:#547080}.hit{display:inline-block;background:#e0f5ef;color:#065f55;border-radius:6px;padding:6px 9px;margin:3px}summary{cursor:pointer;color:#08796f;margin:7px}#hosts td{vertical-align:top}#hosts td:first-child{font-weight:bold}#count{font-weight:bold;margin-top:12px}#need{width:70px}</style>
-<header>直播表现　 /　 事件观察<h1 id=title1>正在加载，请使用新版 Chrome 或 Edge</h1><div id=info></div></header>
+<header><h1 id=title1>正在加载，请使用新版 Chrome 或 Edge</h1><div id=info></div></header>
 <style>
 .tools{margin-top:16px;background:white;padding:6px 18px;border-radius:12px;border:1px solid #cedde5}
 button{cursor:pointer}button:hover{border-color:#078676}button.primary{background:#08796f;color:white}
@@ -24,15 +24,45 @@ dialog::backdrop{background:#09253988}
 <button type="button" id="removeRule" style="color:#af3128">删除模板</button>
 <button type="button" id="discard">取消</button><button class="primary" type="submit">保存并应用</button>
 </form></dialog>
-<select id="mode"><option value="joint">符合模板的主播</option><option value="single">单指标明细</option></select><input placeholder="主播编号或记录号" id=q><select id=k><option value="">全部事件</option><option>化妆</option><option>调试</option></select><select id=m></select><select id=h><option value=1>次日</option><option value=3>后3日</option><option value=7>后7日</option></select><select id=s><option value="">全部判断</option></select><label><input type=checkbox id=c>排除窗口内其他已知事件</label>
-<br><small>直播流水来自经纪人表，音浪来自场观表。转化率按日等权平均，增幅为相对变化。数值按源表单位展示。</small><div id=count></div><p><small>当天不计入前后均值。其他事件包括基线、当天及观察期内的其他记录。相关变化不能直接证明因果。</small></p>
+<div id="filters"><select id="mode"><option value="ops">运营趋势</option><option value="joint">符合模板的主播</option><option value="single">单指标明细</option></select><select id="operator" aria-label="运营"><option value="">全部运营</option></select><input placeholder="昵称、主播编号或记录号" id=q><select id=k><option value="">全部事件</option><option>化妆</option><option>调试</option></select><select id=m></select><select id=h><option value=1>次日</option><option value=3>后3日</option><option value=7>后7日</option></select><select id=s><option value="">全部判断</option></select><label><input type=checkbox id=c>排除窗口内其他已知事件</label>
+</div><style>
+body{margin:0 auto;padding:20px 3%;max-width:1600px;background:#f3f6fa;color:#192e46;font:14px "Microsoft YaHei",sans-serif}
+header{padding:20px 26px;background:linear-gradient(115deg,#102942,#115558);border-radius:16px}
+header h1{margin:0;font-size:24px;letter-spacing:1px}#info{margin-top:7px;color:#b9dfdf}
+.tools{margin:12px 0 0;padding:6px 14px}select,input,button{margin:5px 5px 5px 0;padding:8px 11px;border-color:#c9d6de;font-size:14px}#mode{background:#15364b;color:white}#filters{padding:6px 0}
+#ops:not([hidden]){display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
+#ops aside,#ops article{background:white;border:1px solid #dfe6ee;border-radius:15px;padding:16px;min-width:0}
+#opList{max-height:715px;overflow:auto;margin:8px -8px 0}#opList button{width:100%;display:block;text-align:left;margin:0;padding:13px;border:none;border-bottom:1px solid #edf1f4;color:inherit;line-height:1.7}
+#opList button.on,#opList button:hover{background:#e5f5f2;box-shadow:inset 3px 0 #068576}
+#ops small{font-size:12px;color:#647a91}#ops strong{font-size:16px}#ops .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#figures{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+#figures div{background:#f4f7fa;border-radius:10px;padding:12px 14px}#figures span{display:block;font-weight:650;font-size:22px;margin-top:5px}
+#plot{position:relative}#plot svg{display:block;width:100%;overflow:visible}#tip{position:absolute;pointer-events:none;background:#112e46;color:white;padding:12px;border-radius:8px;line-height:1.7;white-space:pre-line;max-width:220px;z-index:3}
+#changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px 14px;margin-top:8px}
+#changes button{margin:0;text-align:left;color:#29465d;border:1px solid #e0e8ef;font-size:13px;padding:10px}
+#changes button.on{background:#f1fcf9;border-color:#0a9787}
+.track{display:block;background:linear-gradient(to right,#eff3f7 49.7%,#b8c4d1 49.7% 50.3%,#eff3f7 50.3%);height:6px;position:relative;margin-top:8px;border-radius:5px}
+.track i{position:absolute;height:100%;border-radius:4px}#eventPick{max-width:100%}#ops hr{border:0;border-top:1px solid #e6ebef;margin:16px 0}#ops h2{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}
+@media(max-width:950px){#ops:not([hidden]){grid-template-columns:1fr}#opList{max-height:170px}#figures{grid-template-columns:repeat(2,1fr)}#ops article{padding:9px}#plot{overflow-x:auto}#plot svg{min-width:660px}}
+</style>
+<section id="ops" hidden>
+<aside><div class="row"><strong>主播列表</strong><select id="scope"><option value="hit">模板达标</option><option value="all">全部主播</option></select></div>
+<small id="roster"></small><div id="opList"></div></aside>
+<article id="focusPanel"><div class="row"><div><h2 id="who"></h2><small id="owner"></small></div><select id="eventPick" aria-label="选择事件"></select></div>
+<hr><div class="row"><strong>事件前后趋势</strong><div><select id="metricPick" aria-label="趋势指标"></select></div></div>
+<div id="figures"></div>
+<div class="row"><small>🟢 每日实际值　　 ┄ 前 7 日均值　　 <span style="color:#ba7012">┄ 异动阈值线</span>　　 ◆ 其他事件</small><small>浅绿色为观察期 · 缺失断线</small></div>
+<div id="plot"></div><div id="insight" style="padding:10px 14px;background:#f1f6fa;border-radius:8px;line-height:1.7"></div>
+<hr><div class="row"><strong id="breakdown"></strong><small>点击指标查看走势 · 条长按最大绝对增幅缩放</small></div><div id="changes"></div>
+</article></section>
+<section id="legacy"><small>直播流水来自经纪人表，音浪来自场观表。转化率按日等权平均，增幅为相对变化。数值按源表单位展示。</small><div id=count></div><p><small>当天不计入前后均值。其他事件包括基线、当天及观察期内的其他记录。相关变化不能直接证明因果。</small></p>
 <section id="joint"><p>每位主播仅列一次，优先展示命中最多的事件，同分取最近一次。缺失或零基线不计命中，点击展开查看详情。</p><table><thead><tr><th>主播编号</th><th>达标次数</th><th>代表事件</th><th>命中 / 已选</th><th>异动指标与实际增幅</th></tr></thead><tbody id="hosts"></tbody></table></section><table id="single"><thead><tr id=cols></tr></thead><tbody id=tb></tbody></table><button onclick="shiftPage(-1)">上一页</button><button onclick="shiftPage(1)">下一页</button>
-<script>
+</section><script>
 (async()=>{
 const bytes=Uint8Array.from(atob("DATA_HERE"),v=>v.charCodeAt(0))
-const [a,R]=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+const [a,R,chart]=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 window.shiftPage=x=>{page=Math.max(0,Math.min(page+x,Math.max(0,Math.ceil(N/50)-1)));draw()}
-title1.textContent=a.事件数+' 次事件　·　'+a.主播数+' 位主播';
+title1.textContent='运营分析　 /　 主播表现';
 const $=id=>document.getElementById(id)
 const metrics=[...new Set(R.map(r=>r[6]))],key='event-metric-templates-v1',basePct=Number((100*a.阈值).toFixed(8))
 let pct=basePct,model,creating
@@ -56,7 +86,7 @@ function apply(){
  const previous=m.value||'场观'
  $('preset').replaceChildren(...model.items.map((p,i)=>new Option(p.name,i)))
  $('preset').value=model.index
- $('mode').value='joint'
+ if($('mode').value==='single')$('mode').value='joint'
  m.replaceChildren(...metrics.filter(x=>active().enabled.includes(x)).map(x=>new Option(x,x)))
  if(active().enabled.includes(previous))m.value=previous
  try{localStorage.setItem(key,JSON.stringify(model));$('notice').textContent='模板已保存在本机'}catch{$('notice').textContent='浏览器限制保存，仅本次有效'}
@@ -122,31 +152,121 @@ function state(r,limit=pct){
 
 for(let v of '主播 事件 记录号 完成时间 类型 前有效天 前均值 当天 后有效天 后均值 增幅 判断 其他事件 后续调试'.split(' '))cols.appendChild(document.createElement('th')).textContent=v
 let page=0,N
+const profile=r=>chart.profiles[r[0]+'|'+r[1]]||['','']
+const clean=x=>!x||x.startsWith('#')?'未登记':x
+for(const op of [...new Set(Object.values(chart.profiles).map(x=>clean(x[1])))].sort((a,b)=>a.localeCompare(b,'zh'))) $('operator').add(new Option(op,op))
+const fmt=(v,metric)=>v==null?'—':metric==='进直播间转化率'?(v*100).toFixed(2)+'%':v.toLocaleString('zh-CN',{maximumFractionDigits:2})
+const delta=v=>v==null?'—':(v>0?'+':'')+Number((100*v).toFixed(2))+'%'
+const tint=v=>v==null||v===0?'#6b7d91':v>0?'#008375':'#c25643'
+let hostChoice='',eventChoice='',metricChoice='场观',current=[]
+function operations(groups,qualified,total){
+ const need=active().need||1, matched=[...groups.values()].filter(l=>l.some(e=>e.hits.length>=need))
+ const order=(x,y)=>y.hits.length-x.hits.length||y.r[3].localeCompare(x.r[3])
+ const list=($('scope').value==='all'?[...groups.values()]:matched).map(L=>L.sort(order)).sort((x,y)=>order(x[0],y[0]))
+ $('info').textContent=a.事件范围.join(' 至 ')+'　 /　按事件登记运营筛选　 /　'+groups.size+' 位主播中 '+matched.length+' 位达标　 ·　'+qualified+' / '+total+' 次事件达标'
+ $('roster').textContent=list.length+' 位 · 按单次命中项数排序'
+ const ol=$('opList');ol.replaceChildren()
+ $('focusPanel').hidden=!list.length
+ if(!list.length){$('roster').textContent='暂无结果，可切换全部主播或调整筛选';return}
+ let first
+ for(const L of list){
+  const e=L[0],r=e.r,btn=document.createElement('button'),label=document.createElement('div'),badge=document.createElement('b'),sub=document.createElement('small')
+  badge.style.float='right';badge.textContent=e.hits.length+' / '+active().enabled.length
+  label.append(badge,clean(profile(r)[0]));sub.textContent=r[2]+'　·　'+L.filter(x=>x.hits.length>=need).length+' 次达标'
+  btn.append(label,sub);ol.append(btn)
+  btn.onclick=()=>{
+   ol.querySelector('.on')?.classList.remove('on');btn.classList.add('on')
+   current=L;hostChoice=r[2]
+   const ep=$('eventPick');ep.replaceChildren()
+   for(const x of L)ep.add(new Option(x.r[3].slice(0,16)+' · '+x.r[0]+' '+x.r[4]+' · 命中 '+x.hits.length+' 项',x.r[0]+'|'+x.r[1]))
+   if(L.some(x=>x.r[0]+'|'+x.r[1]===eventChoice&&($('scope').value==='all'||x.hits.length>=need)))ep.value=eventChoice
+   ep.onchange()
+  }
+  if(!first||hostChoice===r[2])first=btn
+ }
+ first.click();ol.scrollTop=first.getBoundingClientRect().top-ol.getBoundingClientRect().top+ol.scrollTop
+}
+$('eventPick').onchange=()=>{eventChoice=$('eventPick').value;displayEvent()}
+$('metricPick').onchange=()=>{metricChoice=$('metricPick').value;displayEvent()}
+function displayEvent(){
+ const e=current[$('eventPick').selectedIndex],pick=$('metricPick')
+ pick.replaceChildren(...e.rows.map(r=>new Option(r[6],r[6])))
+ if(e.rows.some(r=>r[6]===metricChoice))pick.value=metricChoice
+ const r=e.rows[pick.selectedIndex],u=r[2],metric=r[6],idx=a.指标.indexOf(metric),lim=active().values[metric]??basePct
+ const threshold=r[9]!=null&&r[9]>0&&r[8]>=5?r[9]*(1+lim/100):null
+ const dates=Array.from({length:15},(_,i)=>new Date(Date.parse(r[3].slice(0,10)+'T00:00:00Z')+(i-7)*86400000).toISOString().slice(0,10))
+ const vs=dates.map(d=>chart.days[u+'|'+d]?.[idx]??null)
+ const other=dates.map(d=>(chart.events[u]||[]).filter(x=>x[0].startsWith(d)&&x[1]+'|'+x[2]!==eventChoice))
+ $('who').textContent=clean(profile(r)[0])+' · '+u
+ $('owner').textContent='运营 '+clean(profile(r)[1])+'　 /　'+r[0]+' #'+r[1]+'　 /　'+(e.hits.length>=(active().need||1)?'模板达标':'未达标')
+ $('figures').replaceChildren()
+ for(const [name,value,color] of [['前 7 日均值 · '+r[8]+' 天',fmt(r[9],metric)],['事件当天',fmt(r[14],metric)],['后 '+r[7]+' 日均值 · '+r[10]+' 天',fmt(r[11],metric)],['相对增幅',delta(r[12]),tint(r[12])]]){
+  const box=document.createElement('div'),sm=document.createElement('small'),v=document.createElement('span');sm.textContent=name;v.textContent=value;v.style.color=color||'#17354e';box.append(sm,v);$('figures').append(box)
+ }
+ const max=Math.max(1,...vs,threshold||0)*1.1,X=i=>85+i*53,Y=v=>230-189*v/max
+ let svg='<svg viewBox="0 0 870 284" role="img" aria-label="事件前后十五日趋势"><rect x="482.5" y="30" width="'+53*r[7]+'" height="200" fill="#ebf8f3"/>'
+ const line=(x,y,b,j,col,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+b+'" y2="'+j+'" stroke="'+col+'" stroke-dasharray="'+d+'"/>'
+ const label=(x,y,v,col='#60768a',pos='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+pos+'" fill="'+col+'" font-size="12">'+v+'</text>'
+ for(let i=0;i<=4;i++){const v=max*i/4;svg+=line(65,Y(v),849,Y(v),'#dbe5eb')+label(60,Y(v)+4,fmt(v,metric),'#64788c','end')}
+ if(r[8]>=5)svg+=line(65,Y(r[9]),849,Y(r[9]),'#5279be','6 4')
+ if(threshold!=null)svg+=line(65,Y(threshold),849,Y(threshold),'#d49231','6 4')
+ svg+=line(X(7),25,X(7),235,'#294962','4 3')+label(X(7),17,r[0]+'当天','#143758')
+ vs.forEach((v,i)=>{
+  const x=X(i)
+  if(i&&v!=null&&vs[i-1]!=null)svg+='<path d="M'+X(i-1)+' '+Y(vs[i-1])+'L'+x+' '+Y(v)+'" stroke="#008977" stroke-width="3"/>'
+  if(v!=null)svg+='<circle cx="'+x+'" cy="'+Y(v)+'" r="5" fill="'+(i===7?'#153755':'#008977')+'" stroke="white" stroke-width="2"/>'
+  else svg+=label(x,222,'缺','#96a4b1')
+  svg+=label(x,252,dates[i].slice(5).replace('-','/'))
+  if(other[i].length)svg+=label(x,273,'◆','#9a76c5')
+ })
+ const plot=$('plot');plot.innerHTML=svg+'</svg><div id="tip" hidden></div>'
+ const graph=plot.firstChild,tip=$('tip')
+ graph.onpointermove=ev=>{
+  const b=graph.getBoundingClientRect(),i=Math.max(0,Math.min(14,Math.round(((ev.clientX-b.left)*870/b.width-85)/53)))
+  tip.textContent=dates[i]+'　'+(vs[i]==null?'缺失':fmt(vs[i],metric))+(i===7?'\n当前'+r[0]:'')+other[i].map(x=>'\n'+x[0].slice(11,16)+' '+x[1]+' '+x[3]).join('')
+  tip.hidden=false;tip.style.left=Math.max(0,Math.min(b.width-tip.offsetWidth,X(i)*b.width/870-72))+'px';tip.style.top='26px'
+ }
+ graph.onpointerleave=()=>tip.hidden=true
+ $('insight').textContent=state(r,lim)+'　·　'+metric+' 增幅须超过 '+lim+'%'+(threshold==null?'':'（后窗均值 > '+fmt(threshold,metric)+'）')+'。'+(r[15]?'窗口另有 '+r[15]+' 次事件，需结合排班复核。':'窗口内未见其他已知事件。')+'日数据仅作关联观察。'
+ $('breakdown').textContent='指标对比　'+e.hits.length+' / '+e.rows.length+' 项命中'
+ const scale=Math.max(.01,...e.rows.map(t=>Math.abs(t[12])))
+ $('changes').replaceChildren()
+ for(const t of [...e.rows].sort((a,b)=>Number(e.hits.includes(b))-Number(e.hits.includes(a)))){
+  const bt=document.createElement('button'),v=document.createElement('b'),track=document.createElement('span'),bar=document.createElement('i'),w=Math.abs(t[12])/scale*50
+  v.textContent=t[12]==null?t[13]:delta(t[12]);v.style.cssText='float:right;color:'+tint(t[12])
+  track.className='track';bar.style.cssText='background:'+tint(t[12])+';width:'+w+'%;left:'+(t[12]<0?50-w:50)+'%';track.append(bar)
+  bt.append(v,(e.hits.includes(t)?'✓ ':'')+t[6].replace('(数值)',''),track);if(t===r)bt.className='on'
+  bt.onclick=()=>{metricChoice=t[6];displayEvent()};$('changes').append(bt)
+ }
+}
+
 function renderHosts(){
  const rule=active(), need=rule.need||1, selected=new Set(rule.enabled), events=new Map(), groups=new Map()
  $('activeRule').textContent=selected.size+' 项中至少命中 '+need+' 项'
  info.textContent=a.事件范围.join(' 至 ')+'　 /　 '+rule.name+'　 /　 '+h.selectedOptions[0].text
  const search=q.value.trim(),windowDays=Number(h.value)
  for(const r of R){
-  if(r[7]!==windowDays||!selected.has(r[6])||(k.value&&k.value!==r[0])||(c.checked&&r[15])||(search&&!r[2].includes(search)&&!r[1].includes(search)))continue
+  if(r[7]!==windowDays||($('operator').value&&clean(profile(r)[1])!==$('operator').value)||!selected.has(r[6])||(k.value&&k.value!==r[0])||(c.checked&&r[15])||(search&&!profile(r)[0].includes(search)&&!r[2].includes(search)&&!r[1].includes(search)))continue
   const id=r[0]+'|'+r[1]
   let ev=events.get(id)
-  if(!ev){ev={r,hits:[],seen:new Set(),valid:0};events.set(id,ev)}
+  if(!ev){ev={r,rows:[],hits:[],seen:new Set(),valid:0};events.set(id,ev)}
   if(ev.seen.has(r[6]))continue
-  ev.seen.add(r[6])
+  ev.seen.add(r[6]);ev.rows.push(r)
   if(r[12]!=null)ev.valid++
   if(state(r,rule.values[r[6]]??basePct)==='异动增长')ev.hits.push(r)
  }
  let qualified=0,insufficient=0
  for(const ev of events.values()){
   if(ev.valid<need)insufficient++
-  if(ev.hits.length<need)continue
-  qualified++
+  if(ev.hits.length<need&&$('mode').value!=='ops')continue
+  if(ev.hits.length>=need)qualified++
   const u=ev.r[2]
   if(!groups.has(u))groups.set(u,[])
   groups.get(u).push(ev)
  }
  const order=(x,y)=>y.hits.length-x.hits.length||y.r[3].localeCompare(x.r[3])
+ if($('mode').value==='ops')return operations(groups,qualified,totalCount())
+ function totalCount(){return events.size}
  const list=[...groups.values()].map(L=>L.sort(order)).sort((x,y)=>order(x[0],y[0]))
  N=list.length
  count.textContent='符合条件 '+N+' 位主播　达标 '+qualified+' / '+events.size+' 次事件　可比指标不足 '+insufficient+' 次　 第 '+(page+1)+' 页'
@@ -178,7 +298,9 @@ function renderHosts(){
  }
 }
 function draw(){
-const jointMode=$('mode').value==='joint'
+const op=$('mode').value==='ops'
+$('ops').hidden=!op;$('legacy').hidden=op
+const jointMode=op||$('mode').value==='joint'
 $('joint').hidden=!jointMode
 m.hidden=s.hidden=$('single').hidden=jointMode
 if(jointMode)return renderHosts()
@@ -187,8 +309,8 @@ $('activeRule').textContent=m.value+' 增幅 > '+pct+'%　·　已选 '+m.option
 
 info.textContent=a.事件范围.join(' 至 ')+'　 /　 增幅 > '+pct+'% 记为异动增长　 /　'+Object.entries(a.分类).map(([x,y])=>x+' '+y+' 次').join(' · ')
 
-let z=R.filter(r=>(r[2].includes(q.value)||r[1].includes(q.value))&&(!k.value||k.value==r[0])&&m.value==r[6]&&h.value==r[7]&&(!s.value||s.value==state(r))&&(!c.checked||!r[15]))
+let z=R.filter(r=>(!$('operator').value||clean(profile(r)[1])===$('operator').value)&&(profile(r)[0].includes(q.value)||r[2].includes(q.value)||r[1].includes(q.value))&&(!k.value||k.value==r[0])&&m.value==r[6]&&h.value==r[7]&&(!s.value||s.value==state(r))&&(!c.checked||!r[15]))
 N=z.length;count.textContent='筛选 '+N+' 条　 可计算增幅 '+z.filter(r=>r[12]!=null).length+' 条　 异动增长 '+z.filter(r=>state(r)=='异动增长').length+' 条　 第 '+(page+1)+' 页'
 tb.replaceChildren()
 for(let r of z.slice(page*50,page*50+50)){let tr=tb.insertRow();for(let j of [2,0,1,3,4,8,9,14,10,11,12,13,15,5]){let td=tr.insertCell(),v=j==13?state(r):r[j];td.textContent=v==null?'—':(j==12||(r[6]=='进直播间转化率'&&[9,11,14].includes(j)))?(v*100).toFixed(1)+'%':typeof v=='number'?+v.toFixed(3):v;if(v=='异动增长')td.style.color='#00836b'}}}
-document.oninput=e=>{if(e.target.closest("dialog")||e.target===$("preset"))return;page=0;draw()};apply()})().catch(e=>title1.textContent=String(e))</script>
+document.oninput=e=>{if(e.target===$('eventPick')||e.target===$('metricPick')||e.target.closest("dialog")||e.target===$("preset"))return;page=0;draw()};apply()})().catch(e=>title1.textContent=String(e))</script>

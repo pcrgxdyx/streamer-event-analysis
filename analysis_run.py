@@ -53,6 +53,7 @@ def run(src,out,start='',end='',threshold=.5):
  issues=[];counts=Counter();events=defaultdict(list);seen=defaultdict(set)
  def bad(file,n,msg):
   issues.append((file,n,msg));counts[file+' '+msg]+=1
+ profiles={}
  for file,kind in [('0.csv','化妆'),('调试.csv','调试')]:
   if not (src/file).exists() and kind=='调试':continue
   makeup=kind=='化妆'
@@ -71,6 +72,7 @@ def run(src,out,start='',end='',threshold=.5):
      t+=timedelta(minutes=minutes)
    except ValueError:bad(file,n,'时间或时长异常');continue
    key=r['序号' if makeup else '调试编号'] or f'行{n}'
+   profiles[kind+'|'+key]=[r.get('主播昵称',''),r.get('运营','')]
    desc=r['化妆类型' if makeup else '调试类型']
    seen[kind,key].add((uid,t,desc,n,file))
  unique=set()
@@ -133,7 +135,8 @@ def run(src,out,start='',end='',threshold=.5):
  (out/'校验.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  print(report)
  template=Path(__file__).with_name('view.html').read_text(encoding='utf-8-sig')
- blob=json.dumps([report,[r[:16] for r in result]],ensure_ascii=False,default=str,separators=(',',':')).encode()
+ chart={'profiles':profiles,'days':{u+'|'+str(d):[v.get(m) for m in metrics] for (u,d),v in daily.items()},'events':{u:[[str(t),kind,key,desc] for t,kind,key,desc in L] for u,L in events.items()}}
+ blob=json.dumps([report,[r[:16] for r in result],chart],ensure_ascii=False,default=str,separators=(',',':')).encode()
  packed=base64.b64encode(gzip.compress(blob,compresslevel=2)).decode()
  (out/'查看.html').write_text(template.replace('DATA_HERE',packed),encoding='utf8')
  return report
