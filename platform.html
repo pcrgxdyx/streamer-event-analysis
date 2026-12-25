@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主播经营分析 · 联合工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100dvh;background:#f3f6f9;color:#183349}header,nav{display:flex;align-items:center;gap:10px;padding:0 3%;flex-wrap:wrap}header{background:#102d3c;color:white;padding-block:10px}strong{font-size:18px;margin-right:2vw}strong span{color:#50e3c6;margin-right:10px}small{margin-left:auto;color:#bfdae1}button{background:none;border:none;font:inherit;cursor:pointer;border-radius:7px;padding:9px 15px;color:inherit;white-space:nowrap}header button{color:#d2e1ed}header button.on,header button:hover{background:#087e75;color:white}nav{background:white;box-shadow:0 1px #dbe5eb;padding-block:5px;gap:2px}nav button.on,nav button:hover{color:#00796d;background:#e6f7f4;font-weight:bold}iframe{width:100%;border:0;flex:1;min-height:0} @media(max-width:850px){small{font-size:11px}button{padding:7px 9px}strong{width:100%}header{gap:4px}}
+</style>
+<header><strong><span>◈</span>主播经营分析</strong><div id="roles"></div><small>本机管理员预览 · 全量可见 · 日数据截至 12/23</small></header><nav id="tabs"></nav>
+<script>
+const menu={
+ '运营端':{cal:'主播档案',ops:'主播异动',art:'化妆记录',tech:'调试记录'},
+ '化妆师端':{artist:'服务效果与妆容',art:'化妆记录',cal:'主播档案'},
+ '调试师端':{tuner:'调试效果与归属',tech:'调试记录',cal:'主播档案'},
+ '管理端':{ops:'全局异动',artist:'化妆分析',tuner:'调试分析',all:'服务图片',cal:'主播档案',permissions:'权限模拟',archive:'历史看板'}
+}
+let role='运营端',active='',hash=/^#\d+\//.test(location.hash)?location.hash:''
+const frames={},$=id=>document.getElementById(id)
+function buttons(id,items,selected,click){
+ $(id).replaceChildren(...Object.entries(items).map(([key,title])=>{
+  const b=document.createElement('button');b.textContent=title;b.className=key===selected?'on':'';b.onclick=()=>click(key);return b
+ }))
+}
+window.calendarRoute=h=>{hash=h;if(active==='cal')history.replaceState(null,'',h||'/')}
+window.openHost=(u,m,d)=>{hash='#'+u+'/'+m+'/'+d;show('cal')}
+window.evidence=(kind,u)=>show(kind,u)
+function show(key,u=''){
+ active=key
+ buttons('roles',Object.fromEntries(Object.keys(menu).map(k=>[k,k])),role,k=>{role=k;show(Object.keys(menu[k])[0])})
+ buttons('tabs',menu[role],key,k=>show(k))
+ const id=key==='cal'?'calendar':['ops','artist'].includes(key)?'analytics':['all','art','tech'].includes(key)?'services':key
+ const tail=id==='calendar'?hash:id==='analytics'?'#'+key:id==='services'?'#'+key+'/'+u:id==='permissions'?'?demo=4':''
+ history.replaceState(null,'',key==='cal'&&hash?hash:'/')
+ for(const f of Object.values(frames))f.hidden=true
+ let f=frames[id]
+ if(id==='services'&&f&&f.dataset.tail!==tail){f.remove();f=null}
+ if(!f){
+  f=frames[id]=document.createElement('iframe');f.id=id;f.title=menu[role][key];f.src='/'+id+tail;document.body.append(f)
+ }else if(id==='calendar'||id==='analytics'){
+  if(f.contentWindow.location.hash!==tail)f.contentWindow.location.replace('/'+id+tail)
+ }
+ f.dataset.tail=tail;f.hidden=false
+}
+window.onhashchange=()=>{hash=location.hash;show('cal')}
+show('cal')
+</script></html>

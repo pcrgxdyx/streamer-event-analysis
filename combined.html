@@ -61,5 +61,11 @@ function select(i){
  })
 }
 tabs.forEach((tab,i)=>{tab.onclick=()=>select(i);tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){select(1-i);tabs[1-i].focus()}}})
+if(location.pathname==='/analytics'){
+ document.querySelector('nav').hidden=true
+ document.querySelector('nav').style.display='none'
+ for(const f of document.querySelectorAll('iframe'))f.style.height='100dvh'
+ window.addEventListener('hashchange',()=>select(location.hash==='#artist'?1:0))
+}
 select(location.hash==='#artist'?1:0)
 </script></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>调试效果</title>
+<style>
+body{margin:18px auto;padding:0 3%;max-width:1440px;color:#17344a;font:14px/1.6 "Microsoft YaHei",sans-serif}section,article{background:white;border:1px solid #dee7ed;border-radius:14px;padding:15px;margin:12px 0}h2,h3{margin:0 0 8px}small,p{color:#60758a;margin:6px 0}select,input,button{border:1px solid #9fb7c9;border-radius:7px;padding:9px;background:white;color:inherit;font:inherit;margin:3px}button{color:#00796e;cursor:pointer}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}b{display:block;font-size:23px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:10px;border-bottom:1px solid #e7edf2}tbody tr{cursor:pointer}tbody tr:hover,tr.on{background:#e9f8f6}.up{color:#008675}.down{color:#c45039}svg{width:100%;max-height:190px}section{overflow:auto}#info{float:right} @media(max-width:700px){#stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section><h2>调试效果与归属</h2>
+<select id="who"><option value="">全部调试师</option></select><select id="style"><option value="">全部类型</option></select><select id="metric"></select><input id="q" placeholder="搜索主播编号 / 昵称">
+<p>仅统计已完成调试。当日归最后一次完成者，持续至下次调试前一天。变化按归属期日均值与调试前 7 次正值均值对比，样本不足不计算。归属期保留真实零值，缺失不补零。</p></section>
+<div id="stats"></div><section id="detail">正在读取记录…</section>
+<section><div id="info"></div><h3>调试记录 · 选择一行查看趋势</h3><table><thead><tr><th>完成日期</th><th>主播 / 编号</th><th>调试师</th><th>类型</th><th>归属至</th><th>数据天数</th><th>前 7 次均值</th><th>归属日均</th><th>变化</th></tr></thead><tbody id="list"></tbody></table><button id="prev">上一页</button><button id="next">下一页</button></section>
+<script>
+const $=id=>document.getElementById(id),fmt=v=>v==null?'—':v.toLocaleString('zh',{maximumFractionDigits:2}),pct=v=>v==null?'—':(v>0?'+':'')+fmt(v*100)+'%',mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null
+let data,page=0
+function draw(){
+ const i=+$('metric').value
+ const rows=data.rows.filter(e=>(!$('who').value||e.person===$('who').value)&&(!$('style').value||e.style===$('style').value)&&(e.host+' '+e.name).includes($('q').value.trim())).map(e=>{
+ const points=e.days.filter(d=>Number.isFinite(d[i+1])).map(d=>[d[0],d[i+1]])
+ const avg=mean(points.map(d=>d[1])),base=e.pre[i]
+ return {...e,points,avg,base,rate:base&&avg!=null?avg/base-1:null}
+ })
+ const valid=rows.filter(r=>r.rate!=null)
+ $('stats').replaceChildren()
+ for(const [label,value] of [['完成调试',rows.length],['服务主播',new Set(rows.map(e=>e.host)).size],['可对比记录',valid.length],['增长占比 · 可对比记录',pct(valid.length?valid.filter(e=>e.rate>0).length/valid.length:null)]]){
+ const a=document.createElement('article'),b=document.createElement('b');b.textContent=value;a.append(label,b);$('stats').append(a)}
+ $('list').replaceChildren();$('detail').textContent='没有符合条件的记录'
+ $('info').textContent=(page+1)+' / '+Math.max(1,Math.ceil(rows.length/20))
+ $('prev').disabled=!page;$('next').disabled=(page+1)*20>=rows.length
+ const slice=rows.slice(page*20,page*20+20)
+ for(const r of slice){
+ const tr=$('list').insertRow()
+ for(const v of [r.date+' '+r.time,(r.name||'')+' '+r.host,r.person,r.style,r.reason||r.end||'持续中',r.points.length,fmt(r.base),fmt(r.avg),pct(r.rate)])tr.insertCell().textContent=v
+ tr.lastChild.className=r.rate>0?'up':r.rate<0?'down':''
+ tr.onclick=()=>{
+ for(const x of $('list').rows)x.classList.toggle('on',x===tr)
+ const box=$('detail');box.innerHTML='<h3></h3><button>当日复盘</button><button>查看调试图片</button><p></p>'
+ box.firstChild.textContent=(r.name||r.host)+' · '+r.person+'　'+r.date+'　'+data.metrics[i]+'　'+pct(r.rate)
+ box.children[1].onclick=()=>parent.openHost(r.host,'day',r.date)
+ box.children[2].onclick=()=>parent.evidence('tech',r.host)
+ const a=r.points
+ box.children[3].textContent=r.reason||(!a.length?'暂无归属日数据':a[0][0]+' 至 '+a.at(-1)[0]+'　实线为归属日表现，虚线为前 7 次均值 '+fmt(r.base)+'　·　数据变化仅供复盘')
+ if(!a.length)return
+ const max=Math.max(1,r.base,...a.map(p=>p[1])),y=v=>145-v/max*125,x=j=>a.length===1?450:50+800*j/(a.length-1)
+ box.insertAdjacentHTML('beforeend','<svg viewBox="0 0 900 180">'+(r.base?'<path stroke="#97a9bf" stroke-dasharray="5 5" d="M50 '+y(r.base)+'H850"/>':'')+'<polyline fill="none" stroke="#078978" stroke-width="3" points="'+a.map((p,j)=>x(j)+','+y(p[1])).join(' ')+'"/>'+a.map(([d,v],j)=>'<circle fill="#078978" cx="'+x(j)+'" cy="'+y(v)+'" r="5"><title>'+d+' · '+fmt(v)+'</title></circle>'+((j%Math.ceil(a.length/10)===0)?'<text x="'+x(j)+'" y="170" text-anchor="middle">'+d.slice(5)+'</text><text x="'+x(j)+'" y="'+(y(v)-9)+'" text-anchor="middle">'+fmt(v)+'</text>':'')).join('')+'</svg>')
+ }
+ }
+ const pick=slice.findIndex(r=>r.points.length)
+ $('list').rows[Math.max(0,pick)]?.click()
+}
+fetch('/tuner-data',{method:'POST',headers:{'X-Booking':'1'},body:'{}'}).then(r=>r.json()).then(d=>{
+ data=d
+ for(const [id,k] of [['who','person'],['style','style']])for(const v of [...new Set(d.rows.map(e=>e[k]).filter(Boolean))].sort())$(id).add(new Option(v,v))
+ d.metrics.forEach((m,i)=>$('metric').add(new Option(m,i)))
+ for(const id of ['who','style','metric','q'])$(id).oninput=()=>{page=0;draw()}
+ $('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};draw()
+}).catch(e=>$('detail').textContent='加载失败，请刷新页面')
+</script></html>

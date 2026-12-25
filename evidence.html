@@ -51,6 +51,11 @@ function show(){
  $('focusBox').hidden=false
  let [m,t]=getPairs(current)
  if(choice)m=choice
+ if(parent!==window&&parent.openHost){
+  let b=$('visitHost')
+  if(!b){b=make('button','进入当日复盘 ↗');b.id='visitHost';$('subject').after(b)}
+  b.onclick=()=>parent.openHost(current.host,'day',current.date)
+ }
  $('subject').textContent='主播 '+current.host+'　·　'+current.date+'　'+current.style
  $('history').replaceChildren()
  if(t&&current.kind==='调试')for(const x of links.get(t.id)||[]){const b=make('button',x.date+' '+x.slot+' '+x.style);if(m===x)b.className='on';b.onclick=()=>{choice=x;show()};$('history').append(b)}
@@ -87,6 +92,12 @@ for(let k of ['q','kind','date','photo'])$(k).onchange=filter
 $('q').onkeydown=e=>{if(e.key==='Enter')filter()}
 $('reset').onclick=()=>{$('q').value=$('date').value=$('kind').value='';$('photo').selectedIndex=1;filter()}
 async function start(){
+ if(parent!==window){
+  const [kind,host]=location.hash.slice(1).split('/')
+  $('kind').value=kind==='art'?'化妆':kind==='tech'?'调试':''
+  $('q').value=host||''
+  await load();$('photo').selectedIndex=1;filter();return
+ }
  if(localPreview){
  $('local').hidden=false
  const people=await api('people')

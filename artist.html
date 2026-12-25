@@ -23,7 +23,7 @@ section{margin-bottom:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:
 <section><div class="row"><h2>主播适配观察</h2><div><input id="hostQuery" placeholder="主播编号或昵称"><select id="show"><option value="enough">达到最低次数</option><option value="better">优先复盘</option><option value="all">全部主播</option></select></div></div>
 <small>优先复盘需双方可比次数均达标，本人增幅中位数为正、过半服务增长，且中位数高于其他化妆师服务该主播时的表现。点击主播查看每次服务。</small>
 <div id="list"></div></section>
-<section id="detail"><div class="row"><h2 id="subject"></h2><select id="selectEvent"></select></div><div id="daily"></div><p id="verdict"></p><div id="samples"></div></section>
+<section id="detail"><div class="row"><h2 id="subject"></h2><button hidden id="openDay">查看当天档案 ↗</button><select id="selectEvent" ></select></div><div id="daily"></div><p id="verdict"></p><div id="samples"></div></section>
 <details><summary>计算规则与使用限制</summary>按化妆记录姓名归组，空值使用化妆师引用字段，未登记单列。每次服务单独计算后窗均值相对前 7 次均值的增幅，再取中位数。历史不足 7 次正值或后窗不完整的服务不进入增幅、增长率和异动率。增长指增幅大于 0。其他化妆师对照排除未登记，沿用相同指标、场地和妆容筛选。窗口覆盖最早入选数据日至后窗结束，只统计已导入的其他事件。日汇总无法证明因果，低基数、服务时间和直播时长均会影响结果。仅供内部复盘，不用于个人绩效定论。</details>
 </div></div></main><script>
 (async()=>{
@@ -132,6 +132,9 @@ function hosts(){
 }
 function detail(){
  const e=records[$('selectEvent').selectedIndex], [seq,ratios,pre]=e[8][metric],v=value(e),post=seq.slice(8,8+Number(h))
+ if(top!==parent&&parent.location.pathname==='/analytics'){
+  $('openDay').hidden=false;$('openDay').onclick=()=>top.openHost(e[1],'day',e[2].slice(0,10))
+ }
  const labels=seq.map((_,i)=>date(dt(e)+(i-7)*day).slice(5))
  $('daily').innerHTML=chart(seq,labels,labels.map((l,i)=>i===7?'当天':i<7&&pre.some(x=>x[0].slice(5)===l)?'基线':i>7&&i<=7+Number(h)?'观察':''),false)
  $('verdict').textContent='记录 #'+e[0]+'　'+metric+'　前 7 次均值 '+(pre.length===7?fmt(pre.reduce((s,x)=>s+x[1],0)/7):'不足 7 次')+'　后窗均值 '+(post.includes(null)?'数据不全':fmt(post.reduce((a,b)=>a+b,0)/post.length))+'　增幅 '+pct(v)+'　窗口其他事件 '+e[7][metric+h]+' 次'

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path')
-const root=path.resolve(process.argv[2]),host='127.0.0.1:18763'
+const root=path.resolve(process.argv[2]),port=Number(process.argv[3]||18763),host='127.0.0.1:'+port
 const media=require('./evidence_server.cjs')(root,true)
 const {metrics,people,order,info}=JSON.parse(fs.readFileSync(path.join(root,'calendar.json')))
 const list=order.map(id=>[id,people[id].nickname||''])
@@ -10,10 +10,12 @@ function notes(id){
  for(const row of db.prepare('SELECT day,entry FROM notes WHERE host=? ORDER BY rowid').all(id))result[row.day]=JSON.parse(row.entry)
  return result
 }
+const route=fs.existsSync(path.join(root,'platform-private.html'))?require('./platform.cjs')({root,media,people,metrics}):null
 http.createServer(async(req,res)=>{
- res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('Cross-Origin-Resource-Policy','same-origin')
  try{
  if(req.headers.host!==host)throw Error()
+ if(route&&await route(req,res,host))return
  if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'calendar.html')))}
  if(req.method!=='POST'||req.headers.origin!=='http://'+host||req.url!=='/data'||req.headers['x-booking']!=='1')throw Error()
  let raw='';for await(const part of req){raw+=part;if(raw.length>20000)throw Error()}
@@ -36,4 +38,4 @@ http.createServer(async(req,res)=>{
  }else throw Error()
  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(result))
  }catch(e){res.writeHead(400);res.end('{}')}
-}).listen(18763,'127.0.0.1')
+}).listen(port,'127.0.0.1')

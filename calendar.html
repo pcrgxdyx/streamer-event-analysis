@@ -5,11 +5,11 @@ h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px}small,.muted{color:#607789;
 #month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.week{text-align:center;font-size:12px;color:#627886;padding:4px}.day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:108px;padding:9px 10px;border-color:#e2e9ed;border-radius:9px;text-align:left}.day strong{font-size:17px}.dim{opacity:.32}.quiet{background:#f8fafb}.day.mark{border-color:#e5af43;background:#fffaf0}.badge{display:inline-block;font-size:11px;background:#e4f3ef;color:#087563;border-radius:5px;padding:2px 5px;margin:2px 3px 0 0}.blue{background:#e9f1fe;color:#3266a0}.purple{background:#f1eafb;color:#76509e}.gold{color:#9b6305;background:#ffefca}.down{color:#b6503e}.up{color:#008571}.wide{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ebf0f3}th{color:#527083;background:#f4f8fa}tr.pick{cursor:pointer}tr.pick:hover{background:#effaf7}.pad{margin-top:12px}.pic{background:#eef3f6;text-align:center;min-height:130px;border-radius:10px;display:grid;place-items:center;margin:8px 0;color:#5b7487}.pic img{height:280px;max-width:100%;object-fit:contain;cursor:zoom-in}dialog{border:0;border-radius:16px;color:inherit;width:min(890px,95vw);max-height:92vh;padding:24px}dialog::backdrop{background:#102739bb}#big{max-height:75vh;max-width:100%}#editor{display:grid;grid-template-columns:1fr 1fr;gap:6px}#editor label{background:#f2f6f8;padding:6px 9px;border-radius:8px;display:flex;align-items:center;font-size:13px;gap:5px}#editor input[type=number]{width:78px;margin-left:auto}input[type=checkbox]{accent-color:#087d70}textarea{width:100%}.callout{background:#f0f6fa;padding:12px;border-radius:9px;margin:10px 0}#msg{color:#a45212}#query{width:205px}.float{margin-left:auto}svg{display:block;width:100%}#error{color:#b6503e}a{color:#087d70}
 @media(max-width:900px){.pair,.triple,#editor{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}#month{min-width:840px}.cards strong{font-size:18px}main{padding:10px}}
 #trend{margin:0 0 14px;border-bottom:1px solid #e5ebf0;padding:6px 0 10px}#trend svg{width:100%;height:220px}#trend .plot{position:relative}#trend text{font:11px "Microsoft YaHei",sans-serif;fill:#536d81}#trend .cursor{fill:transparent;cursor:pointer}#trend .cursor:hover,#trend .cursor:focus{fill:#0f8a7a12;outline:none}#tip{position:absolute;pointer-events:none;z-index:5;top:4px;white-space:pre-line;color:white;background:#102e41f5;padding:10px 14px;border-radius:9px;font-size:12px;max-width:220px}#trend summary{list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#1b394b;cursor:pointer}#trend summary:after{margin-left:auto;content:"展开趋势";font-size:12px;color:#087d70}#trend[open] summary:after{content:"收起趋势"}#trend .key{display:inline-block;width:21px;border-top:3px solid #078574;vertical-align:middle;margin-right:5px}#trend .key.base{border-top:2px dashed #647fb8}
-</style>
+body.embedded header{display:none}body.embedded main{padding-top:12px}</style>
 <header><div><b>◈　服务表现分析</b>　 /　运营端　 /　主播档案</div><small>本机管理员预览　·　日汇总　·　后台截至 2026-12-23</small></header>
 <main><div class="line"><div><h1 id="person">正在加载主播…</h1><small id="sub"></small></div><div class="tools"><input id="query" placeholder="搜索主播编号 / 昵称" list="matches"><datalist id="matches"></datalist><button id="go">切换主播</button><button id="example">查看示例主播</button></div></div>
 <div id="error"></div>
-<nav><button id="cal">直播日历</button><button id="course">才艺课程</button><button id="star">★ 清晰版</button><select class="float" id="tpl"></select><button id="edit">模板设置</button></nav>
+<nav><button id="cal">直播日历</button><button id="course">才艺课程</button><button id="star">★ 我的收藏</button><select class="float" id="tpl"></select><button id="edit">模板设置</button></nav>
 <div id="main"></div></main>
 <dialog id="modal"><div class="line"><h2>运营端 · 指标模板</h2><button id="close">关闭</button></div>
 <div class="tools"><input id="name" placeholder="DIY 模板名称" maxlength="24"><select id="rule"><option value="manual">DIY 自定义</option><option value="auto">自动适配</option></select>至少命中 <input id="need" type="number" min="1" max="16" style="width:70px"> 项</div>
@@ -119,7 +119,7 @@ function mountTrend(days){
   plot.querySelectorAll('rect').forEach(zone=>{
    const i=+zone.dataset.i,d=days[i],v=items[i]
    zone.onmouseenter=zone.onfocus=()=>{
-    const tags=[makeups(d).length?'化妆':'',P.events.some(e=>e.date===d&&e.kind==='调试')?'新调试':'',lessons(d).length?'才艺课':'',P.notes[d]?.mark?'★ 清晰版':''].filter(Boolean)
+    const tags=[makeups(d).length?'化妆':'',P.events.some(e=>e.date===d&&e.kind==='调试')?'新调试':'',lessons(d).length?'才艺课':'',P.notes[d]?.mark?'★ 我的收藏':''].filter(Boolean)
     tip.textContent=d+'　'+(live(d)?'开播':d>cutoff?'待更新':'未确认开播')+'\n'+hub.metrics[metric]+'　'+fmt(v?.v)+'\n前 7 次均值　'+fmt(v?.base)+'\n相对增幅　'+pct(v?.delta)+(tags.length?'\n'+tags.join(' · '):'')
     tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(i)+(X(i)>w/2?-tip.offsetWidth-12:12)))+'px'
    }
@@ -137,10 +137,10 @@ function calendar(){
  let grid=['一','二','三','四','五','六','日'].map(x=>'<div class="week">周'+x+'</div>').join('')+'<i></i>'.repeat((new Date(first).getUTCDay()+6)%7)
  for(const d of days){
  const r=records[d],x=r?.items[metric],mk=makeups(d),ts=P.events.filter(e=>e.kind==='调试'&&e.date===d),cs=lessons(d),note=P.notes[d],mark=note?.mark,hit=r?.alert&&live(d)
- const ok=!filter||({'异动':hit,'化妆':mk.length,'新调试':ts.length,'才艺课':cs.length,'清晰版':mark,'开播':live(d)})[filter]
+ const ok=!filter||({'异动':hit,'化妆':mk.length,'新调试':ts.length,'才艺课':cs.length,'我的收藏':mark,'开播':live(d)})[filter]
  grid+='<button data-date="'+d+'" class="day '+(ok?'':'dim ')+(mark?'mark ':'')+(live(d)?'':'quiet')+'"><div class="line"><b>'+Number(d.slice(8))+(mark?' ★':'')+'</b><small>'+(live(d)?fmt(P.days[d][2],2)+' h':d>cutoff?'待更新':P.days[d]?.[2]===0?'未开播':'时长缺失')+'</small></div><div class="line"><strong>'+fmt(x?.v)+'</strong><small class="'+(x?.delta>0?'up':'down')+'">'+(x?.delta!=null?pct(x.delta):'')+'</small></div><div>'+(mk.length?badge('妆 '+mk.length):'')+(ts.length?badge('调 '+ts.length,'blue'):'')+(cs.length?badge('课 '+cs.length,'purple'):'')+(hit?badge('异动 '+r.hits,'gold'):'')+'</div></button>'
  }
- $('main').innerHTML=cards([['开播日 · 时长大于 0',count(live)+' 天'],['模板异动日',count(d=>live(d)&&records[d].alert)+' 天'],['化妆 / 完成调试',P.events.filter(x=>x.date.startsWith(month)&&x.kind==='化妆').length+' / '+P.events.filter(x=>x.date.startsWith(month)&&x.kind==='调试').length],['学员签到确认',P.lessons.filter(x=>x.date.startsWith(month)&&x.status==='已到课').length+' 节']])+'<section>'+monthBar()+'<details id="trend"><summary><b>'+esc(hub.metrics[metric])+' · 月度趋势</b><small><i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#b97612">● 模板异动日</span></small></summary><div id="linePlot" class="plot"></div><small>悬停查看数值，点击日期进入复盘。缺失值断线，真实 0 保留。筛选会突出匹配点，趋势保留整月。</small></details><div class="line"><b>'+esc(hub.metrics[metric])+' · 每日表现</b><div>'+['','开播','异动','化妆','新调试','才艺课','清晰版'].map(x=>'<button data-f="'+x+'" class="'+(x===filter?'active':'')+'">'+(x||'全部')+'</button>').join(' ')+'</div></div><div class=wide><div id=month>'+grid+'</div></div><p class="muted pad">单击日期进入复盘 · 课标记包含报名和历史签到，点开查看状态。化妆和调试仅接入 12 月记录，调试标记仅指当日新完成。筛选后未匹配日期置灰。</p></section>'
+ $('main').innerHTML=cards([['开播日 · 时长大于 0',count(live)+' 天'],['模板异动日',count(d=>live(d)&&records[d].alert)+' 天'],['化妆 / 完成调试',P.events.filter(x=>x.date.startsWith(month)&&x.kind==='化妆').length+' / '+P.events.filter(x=>x.date.startsWith(month)&&x.kind==='调试').length],['学员签到确认',P.lessons.filter(x=>x.date.startsWith(month)&&x.status==='已到课').length+' 节']])+'<section>'+monthBar()+'<details id="trend"><summary><b>'+esc(hub.metrics[metric])+' · 月度趋势</b><small><i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#b97612">● 模板异动日</span></small></summary><div id="linePlot" class="plot"></div><small>悬停查看数值，点击日期进入复盘。缺失值断线，真实 0 保留。筛选会突出匹配点，趋势保留整月。</small></details><div class="line"><b>'+esc(hub.metrics[metric])+' · 每日表现</b><div>'+['','开播','异动','化妆','新调试','才艺课','我的收藏'].map(x=>'<button data-f="'+x+'" class="'+(x===filter?'active':'')+'">'+(x||'全部')+'</button>').join(' ')+'</div></div><div class=wide><div id=month>'+grid+'</div></div><p class="muted pad">单击日期进入复盘 · 课标记包含报名和历史签到，点开查看状态。化妆和调试仅接入 12 月记录，调试标记仅指当日新完成。筛选后未匹配日期置灰。</p></section>'
  mountTrend(days);wireMonth('cal');document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;calendar()})
 }
 function courseRows(L){
@@ -173,7 +173,7 @@ function courses(){
 }
 function stars(){
  const L=allDates().filter(d=>P.notes[d]?.mark)
- $('main').innerHTML='<section><h2>★ 清晰版 · '+L.length+' 个参考日</h2><p class=muted>点击记录进入复盘，可选择其他日期对照。</p>'+L.map(d=>'<p class=pad><button data-date="'+d+'">'+d+(P.notes[d].primary?' · 首选':'')+'</button>　'+esc(P.notes[d].note)+'</p>').join('')+'</section>';bind()
+ $('main').innerHTML='<section><h2>★ 我的收藏 · '+L.length+' 个参考日</h2><p class=muted>这里保存你手动收藏的直播日期和参考图片。进入单日复盘，勾选「加入我的收藏」或标记图片，再点「保存标注」。</p>'+L.map(d=>'<p class=pad><button data-date="'+d+'">'+d+(P.notes[d].primary?' · 首选':'')+'</button>　'+esc(P.notes[d].note)+'</p>').join('')+'</section>';bind()
 }
 function graph(d){
  let L=Array.from({length:15},(_,i)=>day(d,i-7)),v=L.map(x=>P.days[x]?.[metric]),max=Math.max(1,...v.filter(n=>n!=null)),X=i=>55+70*i,Y=n=>156-126*n/max
@@ -212,11 +212,11 @@ function detail(d){
  draft=structuredClone(P.notes[d]||{mark:false,primary:false,photos:[],note:''})
  ref=d
  const refs=allDates().filter(x=>makeups(x).length||tuning(x)||P.notes[x]?.mark)
- const display=x=>x===d?'当日调试 / 化妆':x+(P.notes[x]?.primary?' ★ 首选':P.notes[x]?.mark?' ★ 清晰版':'')
+ const display=x=>x===d?'当日调试 / 化妆':x+(P.notes[x]?.primary?' ★ 首选':P.notes[x]?.mark?' ★ 我的收藏':'')
  $('main').innerHTML='<div class=line><div class=tools><button id=calendarBack>← 返回月历</button><h2>'+d+'　'+(live(d)?'直播日复盘':d>cutoff?'后台待更新':'当日档案')+'</h2></div><div>'+(before?'<button data-date="'+before+'">上一开播日</button>':'')+(after?'<button data-date="'+after+'">下一开播日</button>':'')+'</div></div>'+
  cards([['有效开播时长',fmt(P.days[d]?.[2],2)+' h'],['场观',fmt(P.days[d]?.[1],1)],['直播流水',fmt(P.days[d]?.[0],0)],['模板命中',r?r.hits+' / '+T[selected].fields.filter(f=>f.on).length+(r.alert?' · 异动':''):'—']])+
  '<section><div class=line><h2>图片对照</h2><div>右侧参考　<select id=ref>'+[d,...refs.filter(x=>x!==d)].map(x=>opt(x,display(x),x===d)).join('')+'</select></div></div><p class=callout>当天化妆 '+makeups(d).length+' 次　·　'+(t?esc(t.reason||'生效调试师 '+t.person+'，自 '+t.date+' 起'):'未找到已生效的调试')+'　·　按日关联，无法确认与具体开播时刻的先后。</p><div class=pair><div id=left></div><div id=right></div></div></section>'+
- '<section><div class=tools><label><input id=mark type=checkbox> ★ 清晰版</label><label><input id=primary type=checkbox> 设为首选参考</label><button id=saveMark class=primary>保存标注</button><small id=feedback></small></div><textarea id=note maxlength=1000 placeholder="记录妆容、灯光或课程复盘意见"></textarea><small id=saved></small></section>'+
+ '<section><div class=tools><label><input id=mark type=checkbox> ★ 加入我的收藏</label><label><input id=primary type=checkbox> 设为首选参考</label><button id=saveMark class=primary>保存标注</button><small id=feedback></small></div><textarea id=note maxlength=1000 placeholder="记录妆容、灯光或课程复盘意见"></textarea><small id=saved></small></section>'+
  '<section><div class=line><h2>日数据趋势</h2><select id=metric>'+fields()+'</select></div><div id=curve class=wide></div><div id=pre class=callout></div><div class=wide><table><thead><tr><th>指标</th><th>当天</th><th>前 7 次均值</th><th>变化</th><th>增长阈值</th><th>判断</th></tr></thead><tbody id=matrix></tbody></table></div></section><section><h2>当日才艺课程</h2><div id=classList></div></section>'
  $('calendarBack').onclick=()=>go('cal',d.slice(0,7))
  const panels=()=>{photos(d,$('left'),true);photos(ref,$('right'),ref===d)}
@@ -244,6 +244,7 @@ function detail(d){
 }
 function render(){
  token++;calc()
+ if(parent!==window&&parent.calendarRoute)parent.calendarRoute(location.hash)
  const [,mode,x]=location.hash.slice(1).split('/')
  month=x?.slice(0,7)||'2026-12'
  for(const k of ['cal','course','star'])$(k).className=k===(mode==='day'?'cal':mode)?'active':''
@@ -262,6 +263,7 @@ async function route(){
  $('error').textContent='';render();window.scrollTo(0,0)
 }
 async function init(){
+ if(parent!==window)document.body.classList.add('embedded')
  hub=await api('list');initTemplates()
  for(const k of ['cal','course','star'])$(k).onclick=()=>go(k)
  $('query').oninput=()=>{$('matches').innerHTML=hub.list.filter(([u,n])=>(u+' '+n).includes($('query').value)).slice(0,30).map(([u,n])=>opt(u,n,false)).join('')}

@@ -35,3 +35,10 @@
 !/calendar_server.cjs
 !/test_calendar.py
 !/使用手册.md
+!/platform.cjs
+!/platform.html
+!/platform_data.py
+!/tuner.html
+!/package_preview.cjs
+!/cloud_preview.cjs
+!/test_platform.cjs
