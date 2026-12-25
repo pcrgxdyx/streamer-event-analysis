@@ -16,7 +16,7 @@ dialog::backdrop{background:#09253988}
 <b id="activeRule"></b> <small id="notice" role="status"></small></section>
 <dialog id="editor"><form id="config">
 <strong id="heading"></strong>　<input required maxlength="32" id="pname" placeholder="填写模板名称" aria-label="模板名称">
-<div>勾选需要分析的指标，分别填写相对前 7 日均值的增长阈值。仅超过阈值才算异动。</div>
+<div>勾选需要分析的指标，分别填写相对前 7 次正值均值的增长阈值。仅超过阈值才算异动。</div>
 <button type="button" id="allOn">全选</button><button type="button" id="allOff">清空选择</button>
 <button type="button" id="defaults">阈值恢复默认</button> <small>支持小数，范围 0–10000%</small>
 <div style="background:#eaf6f4;padding:0 12px;border-radius:8px"><strong id="selectedN"></strong>　至少命中 <input id="need" type="number" min="1" required step="1"> 项判定异动　<small>同一次事件、同一观察期</small></div>
@@ -51,8 +51,8 @@ header h1{margin:0;font-size:24px;letter-spacing:1px}#info{margin-top:7px;color:
 <article id="focusPanel"><div class="row"><div><h2 id="who"></h2><small id="owner"></small></div><select id="eventPick" aria-label="选择事件"></select></div>
 <hr><div class="row"><strong>事件前后趋势</strong><div><select id="metricPick" aria-label="趋势指标"></select></div></div>
 <div id="figures"></div>
-<div class="row"><small>🟢 每日实际值　　 ┄ 前 7 日均值　　 <span style="color:#ba7012">┄ 异动阈值线</span>　　 ◆ 其他事件</small><small>浅绿色为观察期 · 缺失断线</small></div>
-<div id="plot"></div><div id="insight" style="padding:10px 14px;background:#f1f6fa;border-radius:8px;line-height:1.7"></div>
+<div class="row"><small>🟢 每日实际值　　 ┄ 前 7 次正值均值　　 <span style="color:#ba7012">┄ 异动阈值线</span>　　 ◆ 其他事件</small><small>浅绿色为观察期 · 缺失断线</small></div>
+<div id="plot"></div><details><summary>查看基线取值日期 · 跳过零值和缺失，满 7 次才判定</summary><div id="historyValues"></div></details><div id="insight" style="padding:10px 14px;background:#f1f6fa;border-radius:8px;line-height:1.7"></div>
 <hr><div class="row"><strong id="breakdown"></strong><small>点击指标查看走势 · 条长按最大绝对增幅缩放</small></div><div id="changes"></div>
 </article></section>
 <section id="legacy"><small>直播流水来自经纪人表，音浪来自场观表。转化率按日等权平均，增幅为相对变化。数值按源表单位展示。</small><div id=count></div><p><small>当天不计入前后均值。其他事件包括基线、当天及观察期内的其他记录。相关变化不能直接证明因果。</small></p>
@@ -193,14 +193,16 @@ function displayEvent(){
  pick.replaceChildren(...e.rows.map(r=>new Option(r[6],r[6])))
  if(e.rows.some(r=>r[6]===metricChoice))pick.value=metricChoice
  const r=e.rows[pick.selectedIndex],u=r[2],metric=r[6],idx=a.指标.indexOf(metric),lim=active().values[metric]??basePct
- const threshold=r[9]!=null&&r[9]>0&&r[8]>=5?r[9]*(1+lim/100):null
+ const threshold=r[9]!=null&&r[9]>0&&r[8]>=7?r[9]*(1+lim/100):null
  const dates=Array.from({length:15},(_,i)=>new Date(Date.parse(r[3].slice(0,10)+'T00:00:00Z')+(i-7)*86400000).toISOString().slice(0,10))
+ const samples=Object.keys(chart.days).filter(key=>key.startsWith(u+'|')&&key.split('|')[1]<dates[7]&&chart.days[key][idx]>0).sort().slice(-7)
+ $('historyValues').textContent=samples.map(key=>key.split('|')[1]+'　'+fmt(chart.days[key][idx],metric)).join('　 /　 ')||'无有效历史'
  const vs=dates.map(d=>chart.days[u+'|'+d]?.[idx]??null)
  const other=dates.map(d=>(chart.events[u]||[]).filter(x=>x[0].startsWith(d)&&x[1]+'|'+x[2]!==eventChoice))
  $('who').textContent=clean(profile(r)[0])+' · '+u
  $('owner').textContent='运营 '+clean(profile(r)[1])+'　 /　'+r[0]+' #'+r[1]+'　 /　'+(e.hits.length>=(active().need||1)?'模板达标':'未达标')
  $('figures').replaceChildren()
- for(const [name,value,color] of [['前 7 日均值 · '+r[8]+' 天',fmt(r[9],metric)],['事件当天',fmt(r[14],metric)],['后 '+r[7]+' 日均值 · '+r[10]+' 天',fmt(r[11],metric)],['相对增幅',delta(r[12]),tint(r[12])]]){
+ for(const [name,value,color] of [['前 7 次正值均值 · '+r[8]+' 天',r[8]>=7?fmt(r[9],metric):"不足 7 次"],['事件当天',fmt(r[14],metric)],['后 '+r[7]+' 日均值 · '+r[10]+' 天',fmt(r[11],metric)],['相对增幅',delta(r[12]),tint(r[12])]]){
   const box=document.createElement('div'),sm=document.createElement('small'),v=document.createElement('span');sm.textContent=name;v.textContent=value;v.style.color=color||'#17354e';box.append(sm,v);$('figures').append(box)
  }
  const max=Math.max(1,...vs,threshold||0)*1.1,X=i=>85+i*53,Y=v=>230-189*v/max
@@ -208,7 +210,7 @@ function displayEvent(){
  const line=(x,y,b,j,col,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+b+'" y2="'+j+'" stroke="'+col+'" stroke-dasharray="'+d+'"/>'
  const label=(x,y,v,col='#60768a',pos='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+pos+'" fill="'+col+'" font-size="12">'+v+'</text>'
  for(let i=0;i<=4;i++){const v=max*i/4;svg+=line(65,Y(v),849,Y(v),'#dbe5eb')+label(60,Y(v)+4,fmt(v,metric),'#64788c','end')}
- if(r[8]>=5)svg+=line(65,Y(r[9]),849,Y(r[9]),'#5279be','6 4')
+ if(r[8]>=7)svg+=line(65,Y(r[9]),849,Y(r[9]),'#5279be','6 4')
  if(threshold!=null)svg+=line(65,Y(threshold),849,Y(threshold),'#d49231','6 4')
  svg+=line(X(7),25,X(7),235,'#294962','4 3')+label(X(7),17,r[0]+'当天','#143758')
  vs.forEach((v,i)=>{
@@ -251,7 +253,7 @@ function renderHosts(){
   let ev=events.get(id)
   if(!ev){ev={r,rows:[],hits:[],seen:new Set(),valid:0};events.set(id,ev)}
   if(ev.seen.has(r[6]))continue
-  ev.seen.add(r[6]);ev.rows.push(r)
+  if(r[15]>ev.r[15])ev.r=r;ev.seen.add(r[6]);ev.rows.push(r)
   if(r[12]!=null)ev.valid++
   if(state(r,rule.values[r[6]]??basePct)==='异动增长')ev.hits.push(r)
  }

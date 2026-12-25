@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务表现分析 · 运营与化妆师</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#163448;font:14px "Microsoft YaHei",sans-serif}
+nav{height:64px;background:white;display:flex;align-items:center;gap:8px;padding:0 3%;border-bottom:1px solid #dae4ef}
+strong{font-size:18px;margin-right:22px}strong:before{content:"";display:inline-block;background:#089887;width:6px;height:18px;vertical-align:-2px;margin-right:10px;border-radius:3px}
+button{font:inherit;font-weight:600;background:white;border:0;cursor:pointer;padding:10px 22px;color:#52667b;border-radius:9px}
+button[aria-selected=true]{background:#0a766c;color:white}button:hover{box-shadow:inset 0 0 0 1px #0a766c}
+small{margin-left:auto;color:#527084}iframe{width:100%;height:calc(100dvh - 65px);border:0;display:block}iframe[hidden]{display:none}
+@media(max-width:790px){small{display:none}strong{font-size:15px;margin-right:4px}button{padding:9px}}
+</style>
+<nav role="tablist" aria-label="分析视角"><strong>服务表现分析</strong>
+<button role="tab" id="op" aria-controls="operations">运营端</button>
+<button role="tab" id="art" aria-controls="artists">化妆师端</button>
+<small id="status">正在载入事件数据…</small></nav>
+<iframe title="运营分析" id="operations" hidden></iframe>
+<iframe title="化妆师分析" id="artists" hidden></iframe>
+<script>
+window.shared=(async()=>{
+ const raw=Uint8Array.from(atob("SHARED_PAYLOAD"),x=>x.charCodeAt(0))
+ const data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ const a=data[0]
+ document.getElementById('status').textContent=a.事件范围.join(' 至 ')+'　·　'+a.事件数.toLocaleString()+' 次事件　·　前 7 次有效正值'
+ return data
+})()
+window.artistData=async()=>{
+ const [a,rows,chart]=await window.shared, events=new Map()
+ for(const r of rows){
+  if(r[0]!=='化妆')continue
+  const key=r[1]
+  if(!events.has(key)){
+   const [nick,,artist,site]=chart.profiles['化妆|'+key]||[]
+   events.set(key,[key,r[2],r[3],r[4]||'未登记',artist||'未登记',nick?.startsWith('#')?'':nick||'',site||'未登记',{},{}])
+  }
+  const e=events.get(key),m=r[6],h=r[7]
+  e[7][m+h]=r[15]
+  if(!e[8][m]){
+   const item=[null,{},null]
+   Object.defineProperty(item,0,{get(){
+    const t=Date.parse(e[2].slice(0,10)+'T00:00:00Z'),idx=a.指标.indexOf(m)
+    return Array.from({length:15},(_,i)=>chart.days[e[1]+'|'+new Date(t+(i-7)*86400000).toISOString().slice(0,10)]?.[idx]??null)
+   }})
+   Object.defineProperty(item,2,{get(){
+    const prefix=e[1]+'|',end=prefix+e[2].slice(0,10),idx=a.指标.indexOf(m)
+    return Object.keys(chart.days).filter(k=>k.startsWith(prefix)&&k<end&&chart.days[k][idx]>0).sort().slice(-7).map(k=>[k.slice(prefix.length),chart.days[k][idx]])
+   }})
+   e[8][m]=item
+  }
+  e[8][m][1][h]=r[12]
+ }
+ return [a.指标,[...events.values()].sort((a,b)=>b[2].localeCompare(a[2]))]
+}
+const panels=[OPS_PANEL,ARTIST_PANEL]
+const tabs=[...document.querySelectorAll('[role=tab]')]
+function select(i){
+ tabs.forEach((tab,j)=>{
+  const frame=document.getElementById(tab.getAttribute('aria-controls'))
+  tab.setAttribute('aria-selected',i===j)
+  frame.hidden=i!==j
+  if(i===j&&!frame.hasAttribute('srcdoc'))frame.srcdoc=panels[j]
+ })
+}
+tabs.forEach((tab,i)=>{tab.onclick=()=>select(i);tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){select(1-i);tabs[1-i].focus()}}})
+select(location.hash==='#artist'?1:0)
+</script></html>

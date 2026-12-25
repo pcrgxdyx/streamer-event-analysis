@@ -6,8 +6,12 @@ class Tests(unittest.TestCase):
    self.assertEqual(compare([100]*7,[x])[-1],state)
  def test_missing(self):
   self.assertEqual(compare([1]*4+[None]*3,[8])[-1],'基线不足')
-  self.assertEqual(compare([1]*5+[None]*2,[8,2,None])[-1],'观察不足')
-  self.assertEqual(compare([0]*7,[8])[-1],'零基线新增')
+  self.assertEqual(compare([1]*7+[None]*2,[8,2,None])[-1],'观察不足')
+  self.assertEqual(compare([0]*7,[8])[-1],'基线不足')
+ def test_positive_history(self):
+  self.assertEqual(compare([999,100,0,100,None,100,100,0,100,100,100],[150])[:2],[7,100])
+  self.assertEqual(compare([10]*6+[0],[100])[-1],'基线不足')
+  self.assertEqual(compare([10]*7,[0])[4],-1)
  def test_dirty(self):
   for x in ['-1','NaN','1,2','']:self.assertIsNone(num(x))
   self.assertEqual(ident('001.0'),'001')
@@ -23,7 +27,7 @@ class Tests(unittest.TestCase):
    self.assertEqual(a['事件数'],2)
    z=[r for n,r in rows(p/'事件对比.csv',[])];self.assertEqual(len(z),96)
    self.assertEqual(z[0]['判断'],'异动增长')
-   self.assertEqual(z[0]['前7日均值'],'100.0')
+   self.assertEqual(z[0]['前7次均值'],'100.0')
    self.assertEqual(z[0]['当天'],'999.0')
    self.assertTrue(z[0]['后续首次调试(7天内)'].endswith('#T1'))
    self.assertEqual(z[1]['窗口其他事件数'],'1')

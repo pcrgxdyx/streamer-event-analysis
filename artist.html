@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>化妆师 · 服务观察</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#1b3042;font:14px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1540px;margin:auto;padding:24px 3%}header{background:linear-gradient(115deg,#14283e,#125553);border-radius:18px;color:white;padding:22px 26px}
+h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px}header p{color:#bed9d9;margin-top:6px}small,.muted{font-size:12px;color:#617689}
+.row,.filters{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.filters{justify-content:flex-start;margin:14px 0}label{font-size:12px;color:#526579}
+select,input,button{border:1px solid #ccd8e1;border-radius:8px;padding:9px;background:white;font:inherit;color:#1b3042;max-width:100%}label select,label input{display:block;margin-top:3px;font-size:14px}
+button,select,summary{cursor:pointer}button:hover,button.active{background:#def4ee;color:#006d5e;border-color:#42a695}
+.grid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:14px}section,aside,.card{background:white;border:1px solid #dfe6ec;border-radius:15px;padding:17px;min-width:0}
+aside{align-self:start;position:sticky;top:8px}#names{max-height:73vh;overflow:auto}#names button{display:block;width:100%;text-align:left;margin-top:5px;border-color:transparent}#names span{float:right;font-weight:bold}
+#find{width:100%;margin:10px 0}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.card strong{display:block;font-size:24px;margin:4px 0}
+section{margin-bottom:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bar{height:8px;border-radius:6px;background:linear-gradient(90deg,#eef3f6 49.6%,#b4c5cf 49.6% 50.4%,#eef3f6 50.4%);position:relative;margin:6px 0}.bar i{position:absolute;height:8px;border-radius:6px}
+#styles button{display:block;width:100%;margin-top:6px;text-align:left;padding:7px 10px}svg{width:100%;display:block;margin-top:15px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}td,th{padding:9px 10px;border-bottom:1px solid #edf0f3;text-align:left}th{position:sticky;top:0;background:#f4f7fa;color:#52677c}tbody tr{cursor:pointer}tbody tr:hover,tr.chosen{background:#eaf8f4}
+#list{overflow:auto;max-height:348px;margin-top:12px}#samples{padding:12px;border-radius:9px;background:#f2f7f8;line-height:2}#selectEvent{max-width:100%}details{margin-top:10px}summary{color:#007668}.pill{font-size:12px;background:#d5f6ec;color:#006759;border-radius:20px;padding:5px 12px}
+@media(max-width:960px){.grid,.pair{grid-template-columns:1fr}aside{position:static}#names{max-height:145px}#cards{grid-template-columns:1fr 1fr}}
+</style>
+<main><header><div class="row"><h1>化妆师　/　服务表现</h1><span class="pill" id="stamp">正在加载</span></div><p>按主播、按指标回溯事件前最近 7 次正值，跳过 0 和缺失。当天单列，后窗保留真实 0。</p></header>
+<div class="filters" id="filters"><label>服务场地<select id="site"><option value="">全部场地</option></select></label><label>妆容范围<select id="stylePick"><option value="">全部妆容</option></select></label><label>观察指标<select id="metric"></select></label><label>服务后<select id="period"><option value="1">次日</option><option value="3">3 日均值</option><option value="7">7 日均值</option></select></label><label>异动增幅超过 (%)<input type="number" min="0" max="10000" step="any" value="50" id="threshold" style="width:106px" required></label><label>适配最低可比次数<select id="minimum"><option>2</option><option selected>3</option><option>5</option><option>7</option><option>10</option></select></label><label><input type="checkbox" style="display:inline" id="isolated"> 排除窗口内其他事件</label></div>
+<div class="grid"><aside><h2 id="team">化妆师</h2><small>按服务次数排序 · 右侧为增幅中位数</small><input id="find" placeholder="搜索化妆师"><div id="names"></div></aside>
+<div><div class="row"><h2 id="person"></h2><small id="coverage"></small></div><div id="cards"></div>
+<div class="pair"><section><h2>妆容表现对比</h2><small>同场地筛选范围 · 点击切换妆容，条长按最大绝对增幅缩放</small><div id="styles"></div></section>
+<section><h2>服务后表现趋势</h2><small>按服务周统计增幅中位数 · 下方标注可比次数</small><div id="weekly"></div><p class="muted" id="context"></p></section></div>
+<section><div class="row"><h2>主播适配观察</h2><div><input id="hostQuery" placeholder="主播编号或昵称"><select id="show"><option value="enough">达到最低次数</option><option value="better">优先复盘</option><option value="all">全部主播</option></select></div></div>
+<small>优先复盘需双方可比次数均达标，本人增幅中位数为正、过半服务增长，且中位数高于其他化妆师服务该主播时的表现。点击主播查看每次服务。</small>
+<div id="list"></div></section>
+<section id="detail"><div class="row"><h2 id="subject"></h2><select id="selectEvent"></select></div><div id="daily"></div><p id="verdict"></p><div id="samples"></div></section>
+<details><summary>计算规则与使用限制</summary>按化妆记录姓名归组，空值使用化妆师引用字段，未登记单列。每次服务单独计算后窗均值相对前 7 次均值的增幅，再取中位数。历史不足 7 次正值或后窗不完整的服务不进入增幅、增长率和异动率。增长指增幅大于 0。其他化妆师对照排除未登记，沿用相同指标、场地和妆容筛选。窗口覆盖最早入选数据日至后窗结束，只统计已导入的其他事件。日汇总无法证明因果，低基数、服务时间和直播时长均会影响结果。仅供内部复盘，不用于个人绩效定论。</details>
+</div></div></main><script>
+(async()=>{
+const [metrics,E]=await new Response(new Blob([Uint8Array.from(atob('ARTIST_DATA'),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+const $=id=>document.getElementById(id),node=(tag,text)=>{let x=document.createElement(tag);x.textContent=text??'';return x}
+const pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%',rate=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—',color=v=>v==null||v===0?'#72869a':v>0?'#087e70':'#bd5944'
+const fmt=x=>x==null?'—':metric==='进直播间转化率'?(100*x).toFixed(2)+'%':x.toLocaleString('zh',{maximumFractionDigits:2})
+const group=(L,i)=>{let g=new Map;for(const e of L){if(!g.has(e[i]))g.set(e[i],[]);g.get(e[i]).push(e)}return [...g].sort((a,b)=>b[1].length-a[1].length)}
+for(const [id,values] of [['site',group(E,6).map(x=>x[0])],['stylePick',group(E,3).map(x=>x[0])],['metric',metrics]])for(let x of values)$(id).add(new Option(x,x))
+$('metric').value='场观'
+$('stamp').textContent=E.at(-1)[2].slice(0,10)+' 至 '+E[0][2].slice(0,10)+'　·　'+E.length.toLocaleString()+' 次服务'
+let artist='',metric,h,cut,min,style,base,pool,own,host='',records=[],personGroups
+const value=e=>e[8][metric][1][h]
+function stat(L){
+ const z=L.map(value).filter(v=>v!=null).sort((a,b)=>a-b),n=z.length
+ return {total:L.length,n,mid:n?(z[n>>1]+z[(n-1)>>1])/2:null,pos:z.filter(x=>x>0).length,hit:z.filter(x=>x>cut+1e-12).length}
+}
+function refresh(){
+ if(!$('threshold').checkValidity())return $('threshold').reportValidity()
+ metric=$('metric').value;h=$('period').value;cut=+$('threshold').value/100;min=+$('minimum').value;style=$('stylePick').value
+ base=E.filter(e=>(!$('site').value||$('site').value===e[6])&&(!$('isolated').checked||!e[7][metric+h]))
+ pool=base.filter(e=>!style||e[3]===style);personGroups=group(pool,4)
+ if(!personGroups.some(x=>x[0]===artist))artist=personGroups[0]?.[0]||''
+ names();render()
+}
+function names(){
+ $('team').textContent='化妆师 · '+personGroups.filter(x=>x[0]!=='未登记').length+' 人'
+ const el=$('names');el.replaceChildren()
+ for(const [name,L] of personGroups){
+ if(!name.toLowerCase().includes($('find').value.trim().toLowerCase()))continue
+ let b=node('button'),s=stat(L),v=node('span',pct(s.mid));v.style.color=color(s.mid)
+ b.append(v,node('strong',name),node('br'),node('small',L.length+' 次服务 · '+s.n+' 次可比'))
+ if(name===artist)b.className='active'
+ b.onclick=()=>{artist=name;host='';$('hostQuery').value='';names();render()};el.append(b)
+ }
+ if(!el.children.length)el.textContent='没有匹配的化妆师'
+}
+function render(){
+ own=pool.filter(e=>e[4]===artist)
+ const st=stat(own)
+ $('person').textContent=(artist||'暂无服务')+'　/　'+(style||'全部妆容')+' · '+metric
+ $('coverage').textContent='可比覆盖率 '+rate(st.n,own.length)+'　·　'+(own.length-st.n)+' 次数据不足'
+ $('cards').replaceChildren()
+ for(const [name,v,note] of [['服务次数',st.total,new Set(own.map(e=>e[1])).size+' 位主播'],['增幅中位数',pct(st.mid),st.n+' 次可比服务'],['增长占比',rate(st.pos,st.n),st.pos+' 次增长'],['异动占比',rate(st.hit,st.n),st.hit+' 次超过 '+$('threshold').value+'%']]){
+ const d=node('div');d.className='card';d.append(node('small',name),node('strong',v),node('small',note));$('cards').append(d)}
+ const styles=group(base.filter(e=>e[4]===artist),3).map(([t,L])=>[t,stat(L)])
+ $('styles').replaceChildren()
+ const max=Math.max(.01,...styles.map(x=>Math.abs(x[1].mid)))
+ for(const [type,s] of styles){
+ const b=node('button'),row=node('div'),v=node('b',pct(s.mid));v.style.color=color(s.mid);row.className='row';row.append(node('strong',type),node('small',s.n+'/'+s.total+' 次可比 · 增长 '+rate(s.pos,s.n)),v)
+ const track=node('div'),bar=node('i'),w=50*Math.abs(s.mid)/max;track.className='bar';bar.style.cssText='background:'+color(s.mid)+';width:'+w+'%;left:'+(s.mid<0?50-w:50)+'%';track.append(bar);b.append(row,track);if(style===type)b.className='active'
+ b.onclick=()=>{$('stylePick').value=style===type?'':type;refresh()};$('styles').append(b)
+ }
+ weekly();hosts()
+}
+function chart(vals,labels,notes,weeklyMode){
+ const W=weeklyMode?490:1000,H=weeklyMode?225:220
+ const lo=Math.min(0,...vals),hi=Math.max(0,...vals),span=hi-lo||1
+ const X=i=>55+i*(W-109)/Math.max(1,vals.length-1),Y=v=>38+130*(hi-v)/span
+ const text=(x,y,s,c='#617589')=>'<text text-anchor="middle" font-size="12" fill="'+c+'" x="'+x+'" y="'+y+'">'+s+'</text>'
+ let svg='<svg viewBox="0 0 '+W+' '+H+'">'
+ if(!weeklyMode)svg+='<rect fill="#e7f6f1" x="'+(X(7)+28)+'" y="15" width="'+(X(1)-X(0))*h+'" height="162"/>'
+ svg+='<path stroke="#b7c7d6" stroke-dasharray="4 4" d="M12 '+Y(0)+'H'+(W-12)+'"/>'
+ vals.forEach((v,i)=>{
+ const x=X(i),y=Y(v)
+ if(v!=null&&i&&vals[i-1]!=null)svg+='<path fill="none" stroke="#0a907d" stroke-width="2.5" d="M'+X(i-1)+' '+Y(vals[i-1])+'L'+x+' '+y+'"/>'
+ if(v!=null)svg+='<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+(!weeklyMode&&i===7?'#d39130':'#087e70')+'"/>'
+ svg+=text(x,v==null?150:y-12,v==null?'—':weeklyMode?pct(v):fmt(v),'#183c50')+text(x,191,labels[i])+text(x,211,notes[i],notes[i]==='当天'?'#ba721b':'#0c8777')
+ })
+ return svg+'</svg>'
+}
+const day=86400000,dt=e=>Date.parse(e[2].slice(0,10)+'T00:00:00Z'),date=t=>new Date(t).toISOString().slice(0,10)
+function weekly(){
+ const start=dt(E.at(-1)),end=dt(E[0]),L=[],d=[],ns=[]
+ for(let t=start;t<=end;t+=7*day){
+ const st=stat(own.filter(e=>dt(e)>=t&&dt(e)<t+7*day));L.push(st.mid);d.push(date(t).slice(5));ns.push(st.n+' 次')
+ }
+ $('weekly').innerHTML=chart(L,d,ns,true)
+ $('context').textContent='按数据起始日每 7 天一组，末组截至 '+date(end)+'。样本少时波动较大。'
+}
+function hosts(){
+ const query=$('hostQuery').value.trim(),mode=$('show').value
+ const others=new Map(group(pool.filter(e=>e[4]!==artist&&e[4]!=='未登记'),1))
+ const all=group(own,1).map(([u,L])=>{
+ let s=stat(L),o=stat(others.get(u)||[]),ok=s.n>=min&&o.n>=min&&artist!=='未登记',better=ok&&s.mid>0&&s.pos>s.n/2&&s.mid>o.mid
+ return {u,L,s,o,ok,better}
+ }).filter(x=>(mode==='all'||(mode==='better'?x.better:x.s.n>=min))&&(x.u.includes(query)||x.L.some(e=>e[5].includes(query)))).sort((a,b)=>b.better-a.better||b.s.n-a.s.n||b.s.mid-a.s.mid)
+ const table=node('table'),head=table.createTHead().insertRow(),body=table.createTBody()
+ for(let title of ['主播 · '+all.length,'可比 / 服务','增长占比','本人中位数','其他人中位数','差值','观察'])head.append(node('th',title))
+ $('list').replaceChildren(table);$('detail').hidden=!all.length
+ if(!all.length){$('list').append(node('p','没有匹配的主播。可切换「全部主播」查看样本不足的记录。'));return}
+ let first
+ for(const {u,L,s,o,ok,better} of all){
+ const row=body.insertRow()
+ const vs=[L[0][5]+' · '+u,s.n+' / '+s.total,rate(s.pos,s.n),pct(s.mid),pct(o.mid)+' ('+o.n+'次)',ok?((s.mid-o.mid)*100).toFixed(1)+' 个百分点':'—',better?'优先复盘':s.n<min?'样本少':!ok?'对照不足':'持续观察']
+ vs.forEach((v,i)=>{let cell=row.insertCell();cell.textContent=v;if(i===3)cell.style.color=color(s.mid);if(i===6&&better)cell.style.color='#008676'})
+ row.onclick=()=>{
+ body.querySelector('.chosen')?.classList.remove('chosen');row.className='chosen';host=u;records=L
+ $('subject').textContent=(L[0][5]||u)+' · 单次服务复盘'
+ $('selectEvent').replaceChildren(...L.map((e,i)=>new Option(e[2].slice(0,16)+' · '+e[3]+' · '+(value(e)==null?'不足':pct(value(e))),i)));detail()
+ }
+ if(!first||u===host)first=row
+ }
+ first.click();$('list').scrollTop=first.offsetTop-body.rows[0].offsetTop
+}
+function detail(){
+ const e=records[$('selectEvent').selectedIndex], [seq,ratios,pre]=e[8][metric],v=value(e),post=seq.slice(8,8+Number(h))
+ const labels=seq.map((_,i)=>date(dt(e)+(i-7)*day).slice(5))
+ $('daily').innerHTML=chart(seq,labels,labels.map((l,i)=>i===7?'当天':i<7&&pre.some(x=>x[0].slice(5)===l)?'基线':i>7&&i<=7+Number(h)?'观察':''),false)
+ $('verdict').textContent='记录 #'+e[0]+'　'+metric+'　前 7 次均值 '+(pre.length===7?fmt(pre.reduce((s,x)=>s+x[1],0)/7):'不足 7 次')+'　后窗均值 '+(post.includes(null)?'数据不全':fmt(post.reduce((a,b)=>a+b,0)/post.length))+'　增幅 '+pct(v)+'　窗口其他事件 '+e[7][metric+h]+' 次'
+ $('samples').textContent='基线明细（可早于图示范围）　'+(pre.map(x=>x[0]+'  '+fmt(x[1])).join('　 /　 ')||'无正值记录')
+}
+$('filters').onchange=refresh;$('find').oninput=names;$('show').onchange=hosts;$('hostQuery').oninput=hosts;$('selectEvent').onchange=detail;refresh()
+})().catch(e=>{document.getElementById('stamp').textContent='加载失败 '+e.message;throw e})
+</script></html>
