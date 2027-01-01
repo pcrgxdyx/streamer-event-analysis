@@ -1,0 +1,14 @@
+{
+  "name": "live-insights-official",
+  "version": "1.0.0-candidate",
+  "private": true,
+  "description": "直播洞察看板（模块 insights）按人授权正式服务与心光 V2 / 飞书 SSO 候选版",
+  "main": "official_server.cjs",
+  "scripts": {
+    "start": "node official_server.cjs",
+    "test": "node test_official_server.cjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

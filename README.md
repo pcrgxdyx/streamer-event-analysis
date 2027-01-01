@@ -28,6 +28,23 @@ node calendar_server.cjs calendar-demo
 
 演示主播编号为 101，模拟日表覆盖 2026 年 12 月 1 至 23 日。历史看板和权限模拟使用独立样例。演示没有照片，真实图片使用条件和独立预览包构建见[维护手册](使用手册.md)。
 
+## 心光统一登录与按人权限（正式候选版）
+
+面向公司「新心 · 心光」工作台的正式服务入口是 `official_server.cjs`（与上面的本地演示四端相互独立，不开放旧 `/enter` 整包预览）：
+
+~~~sh
+node test_official_server.cjs     # 31 组虚构数据隔离测试（不碰生产数据）
+npm start                         # 读取 PORT / OFFICIAL_DATA_DIR 等环境变量启动，开关默认全关
+~~~
+
+环境变量、角色矩阵、同步、启用与回滚说明见 [OFFICIAL_DEPLOY_RUNBOOK.md](OFFICIAL_DEPLOY_RUNBOOK.md)。
+
+### 日常协作约定（GitHub 同步）
+
+- 修改前先确认本地未提交改动已提交并推送到远程（`git status` 干净、`git push` 成功），保持 GitHub 上有最新基线后再开始新改动。
+- 修改完成并通过测试后再次提交并推送。本目录 `origin` 指向可写远程，`upstream` 指向原仓库 `pcrgxdyx/streamer-event-analysis`。
+- 严禁提交真实快照、人员名单、`authz.json`、认领码文件、门禁参数值或任何票据/密钥（`.gitignore` 采用白名单）。
+
 ## 验证
 
 完成上面的数据生成后，在项目根目录运行。

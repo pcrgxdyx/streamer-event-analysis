@@ -17,6 +17,8 @@ write('package.json',JSON.stringify({name:'live-insights-preview',private:true,v
 const read=f=>fs.readFileSync(path.resolve(__dirname,f),'utf8').replace(/^\uFEFF/,'')
 write('server.cjs',read('cloud_preview.cjs'))
 write('platform.cjs',read('platform.cjs'))
+write('insights_workspace.cjs',read('insights_workspace.cjs'))
+write('insights_core.cjs',read('insights_core.cjs'))
 for(const f of ['platform.html','tuner.html','evidence.html','calendar.html','evidence.cjs','access_demo.cjs','access.cjs','access.html']){
  let s=read(f).replace('本机管理员预览','专属链接预览').replace('读取失败，请重新核验飞书或刷新重试','图片未同步或暂时不可用').replace('图片读取失败，点击图号重试','该图片尚未同步至预览版')
  if(f==='calendar.html')s=s.replace('async function api(action,o={}){',`async function api(action,o={}){

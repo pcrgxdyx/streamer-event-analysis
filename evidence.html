@@ -1,8 +1,47 @@
 <!DOCTYPE html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>服务档案 · 化妆与调试</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#1b3648;font:14px/1.6 "Microsoft YaHei",sans-serif}main{max-width:1550px;margin:auto;padding:20px 3%}header{background:linear-gradient(115deg,#142f46,#125859);padding:20px 25px;border-radius:16px;color:white}header small{color:#c2e7df}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}small{color:#5e7484}select,input,button{padding:9px 12px;font:inherit;border:1px solid #cfdae3;background:white;border-radius:9px;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover,button.on{background:#ddf4ef;border-color:#249581;color:#006a5b}
-nav,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin:14px 0}.line{justify-content:space-between}.page{display:grid;grid-template-columns:310px 1fr;gap:14px}aside,section{background:white;padding:17px;border:1px solid #e0e8ef;border-radius:14px;min-width:0}section{margin-bottom:12px}#items{overflow:auto;max-height:68vh}#items button{display:block;text-align:left;margin:5px 0;width:100%}#items b{float:right}b{color:#047b69}#pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photo{background:#eaf0f3;display:flex;justify-content:center;min-height:230px;align-items:center;border-radius:9px;margin:10px 0;color:#586e7d}.photo img{height:310px;max-width:100%;object-fit:contain;cursor:zoom-in}#history{display:flex;gap:8px;overflow:auto}#history button{white-space:nowrap}#notice{padding:12px 0;color:#9a5719}dialog{border:none;border-radius:10px;background:#152839;color:white;max-width:94vw}dialog::backdrop{background:#06131ce0}dialog img{display:block;max-width:88vw;max-height:80vh}#days{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:7px;border-bottom:1px solid #e7eef3}#local{padding:8px;background:#fff1cf;color:#835322}
+
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ec;color:#342a27;font:14px/1.6 "PingFang SC","Microsoft YaHei",-apple-system,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1550px;margin:auto;padding:18px 3%}
+header{background:#fff;padding:18px 22px;border-radius:14px;color:#342a27;border:1px solid #efe9e1}
+header h1{font-family:inherit;font-size:22px}
+header small{color:#8c7f78}
+h1{font-size:22px;margin:0 0 4px;font-family:inherit}
+h2{font-size:15px;margin:0 0 10px;font-family:inherit;color:#342a27}
+small{color:#85786f}
+select,input,button{padding:8px 12px;font:inherit;border:1px solid #ded6cc;background:#fff;border-radius:8px;color:#342a27;max-width:100%}
+button,select{cursor:pointer}
+button:hover{border-color:#b8a99d;background:#faf7f2}
+button:hover,button.on{background:#faf7f2;border-color:#d5b3ba;color:#632c38}
+button.on{background:#632c38;color:#fff;border-color:#632c38}
+nav,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:14px 0}.line{justify-content:space-between}
+.page{display:grid;grid-template-columns:310px 1fr;gap:14px}
+aside,section{background:#fff;padding:18px;border:1px solid #efe9e1;border-radius:14px;min-width:0}
+section{margin-bottom:12px}
+#items{overflow:auto;max-height:68vh}
+#items button{display:block;text-align:left;margin:5px 0;width:100%}
+#items button.on{background:#f6eaec;color:#632c38;border-color:#e5c9cf}
+#items b{float:right}
+b{color:#26211e;font-weight:600}
+#pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photo{background:#f5f1eb;display:flex;justify-content:center;min-height:230px;align-items:center;border-radius:10px;margin:10px 0;color:#85786f}
+.photo img{height:310px;max-width:100%;object-fit:contain;cursor:zoom-in}
+#history{display:flex;gap:8px;overflow:auto}
+#history button{white-space:nowrap}
+#notice{padding:12px 0;color:#966422}
+dialog{border:none;border-radius:12px;background:#342a27;color:#fff;max-width:94vw}
+dialog::backdrop{background:rgba(30,20,16,.7)}
+dialog button{background:transparent;color:#fff;border-color:#6b5c55}
+dialog img{display:block;max-width:88vw;max-height:80vh}
+#days{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:9px 10px;border-bottom:1px solid #f1ece5}
+th{background:#faf7f2;color:#756860}
+#local{padding:9px 12px;background:#faf3e6;border:1px solid #f0e2c6;border-radius:10px;margin-bottom:12px;color:#7c581c}
 @media(max-width:850px){.page,#pairs{grid-template-columns:1fr}#items{max-height:200px}}
+
 </style><main><div id="local" hidden>本机管理员预览 · 切换师傅只用于核对可见范围，不是正式登录　<select id="mode"><option value="admin">全部档案</option><option value="artist">化妆师视角</option><option value="tuner">调试师视角</option></select> <select id="person"></select></div>
 <header><h1>服务档案　/　化妆与调试</h1><small id="caption">正在读取…</small></header>
 <nav><input id="q" placeholder="主播编号、师傅或化妆序号"><select id="kind"><option value="">全部服务</option><option>化妆</option><option>调试</option></select><select id="photo"><option>双方有图</option><option>全部记录</option><option>本次有图</option><option>本次无图</option><option>归属待核对</option></select><input id="date" type="date"> <button id="reset">清空筛选</button></nav>

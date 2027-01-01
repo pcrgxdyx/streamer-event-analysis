@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>权限管理 · 直播洞察看板</title>
+<style>
+:root{--bg:#f5f1ec;--ink:#26211e;--muted:#756d66;--line:#e5ded6;--accent:#56252e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 -apple-system,"Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;justify-content:space-between}
+main{max-width:1380px;margin:20px auto;padding:0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+h3{margin:0 0 10px;font-size:15px;color:var(--accent)}
+button{background:var(--accent);color:#fff;border:none;border-radius:5px;padding:5px 11px;font-size:12px;cursor:pointer}
+button.sec{background:#fff;color:var(--accent);border:1px solid #cbbdc0}
+button.warnb{background:#7a5217}
+input,select,textarea{border:1px solid #d8d0c8;border-radius:4px;padding:5px 8px;font:inherit;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 8px;border-bottom:1px solid #efeae4;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;background:#fbf9f6}
+.muted{color:var(--muted)}.mono{font-family:Consolas,monospace;font-size:11px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.summary-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+.sbox{background:#f8f5f1;border-radius:6px;padding:10px 12px}.sbox b{display:block;font-size:22px;margin-top:4px}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;background:#f0ebe5;font-size:11px}
+.tag.ok{background:#e6f0ea;color:#255d40}.tag.bad{background:#f7e4e6;color:#8c2d38}.tag.warn{background:#f8eedb;color:#7a5217}
+.modal-mask{position:fixed;inset:0;background:rgba(20,15,15,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal{background:#fff;border-radius:10px;padding:20px 22px;max-width:820px;width:100%;max-height:88vh;overflow:auto}
+label.inline{display:inline-flex;align-items:center;gap:4px;margin-right:12px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><b style="color:var(--accent);font-size:16px">权限管理后台</b> <span class="muted">· 仅本站授权管理员可用 · 人员名单仅限本页核对，禁止交给心光</span></div>
+  <div><a href="/" style="color:var(--accent);margin-right:12px">返回复盘工作台</a><button class="sec" onclick="doLogout()">退出登录</button></div>
+</header>
+<main id="root"><div class="card muted">加载中…</div></main>
+<script>
+const $=s=>document.querySelector(s)
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+let OV=null, LIST=[], OPT={operatorLabels:[],staffNames:[],groups:{}}, flt={q:'',role:'',status:''}
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Requested-With':'li-web'},body:body===undefined?undefined:JSON.stringify(body)})
+  const j=await r.json().catch(()=>null)
+  if(r.status===403){ alert('无权执行或会话已失效（403）'); return {status:r.status,data:j} }
+  return {status:r.status,data:j}
+}
+async function doLogout(){ await fetch('/auth/logout',{method:'POST'}); location.href='/' }
+async function loadAll(){
+  const a=await api('/api/admin/overview'); if(a.status!==200) return
+  OV=a.data
+  const o=await api('/api/admin/options'); OPT=o.data||OPT
+  const e=await api('/api/admin/employees',flt); LIST=(e.data&&e.data.list)||[]
+  render()
+}
+function render(){
+  const s=OV.summary||{byRole:{},totals:{}}, t=s.totals||{}
+  const roleRows=Object.entries(s.byRole||{}).filter(([,v])=>v.active>0||['admin','operator','lead','staff','viewer','streamer'].includes(v.label))
+  const sw=OV.switches||{}
+  $('#root').innerHTML=`
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h3 style="margin:0">授权总览核对</h3>
+      <div class="bar" style="margin:0">
+        <button class="sec" onclick="seedRoster()">按本站名册同步预分配运营档案</button>
+        <button onclick="openNewEmp()">+ 新建员工档案</button>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="sbox"><span class="muted">已绑定可用员工</span><b>${t.activeWithBinding||0}</b></div>
+      <div class="sbox"><span class="muted">未绑定员工档案</span><b>${t.unbound||0}</b></div>
+      <div class="sbox"><span class="muted">待审批申请</span><b style="color:var(--accent)">${t.pendingRequests||0}</b></div>
+      <div class="sbox"><span class="muted">重复绑定冲突身份</span><b style="color:#8c2d38">${t.conflictIdentities||0}</b></div>
+      <div class="sbox"><span class="muted">已停用</span><b>${t.disabled||0}</b></div>
+      <div class="sbox"><span class="muted">待核验草稿</span><b>${t.draft||0}</b></div>
+      <div class="sbox"><span class="muted">活跃会话数</span><b>${t.activeSessions||0}</b></div>
+    </div>
+    <table><thead><tr><th>角色</th><th>档案总数</th><th>已绑定</th><th>未绑定</th><th>草稿待核验</th><th>停用</th><th>冲突标记</th></tr></thead><tbody>
+      ${Object.values(s.byRole||{}).map(r=>`<tr><td>${esc(r.label)}</td><td>${r.active}</td><td>${r.bound}</td><td>${r.unbound}</td><td>${r.draft}</td><td>${r.disabled}</td><td>${r.conflict}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="muted" style="margin-top:10px">当前服务端开关（仅能在服务端受控环境变量修改，本页不提供开关按钮）：飞书SSO=${sw.ssoEnabled?'开启':'关闭'}；心光V2接口=${sw.workspaceEnabled?'开启':'关闭'}；匿名汇总=${sw.workspaceAnonEnabled?'开启':'关闭'}；旧整包入口=${sw.legacyPreviewEnabled?'开启(回滚模式)':'已隔离关闭'}。权限版本 permVersion=${s.permVersion}。</div>
+  </div>
+
+  <div class="card">
+    <h3>首次登录绑定申请（审批通过前不能访问任何受限数据）</h3>
+    ${OV.pendingRequests.length===0?'<div class="muted">暂无待审批申请。</div>':`<table><thead><tr><th>申请时间</th><th>姓名/花名</th><th>申请角色</th><th>备注</th><th>心光核验身份（仅管理员核对）</th><th>操作</th></tr></thead><tbody>
+    ${OV.pendingRequests.map(r=>`<tr><td>${esc(r.createdAt)}</td><td>${esc(r.staffName)}</td><td>${esc(r.requestedRole||'—')}</td><td>${esc(r.note)}</td><td class="mono">app_id=${esc(r.appId)}<br>open_id=${esc(r.openId)}</td>
+    <td><button onclick="openApprove('${r.id}')">审批分配</button> <button class="sec" onclick="rejectReq('${r.id}')">驳回</button></td></tr>`).join('')}</tbody></table>`}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+      <h3 style="margin-bottom:8px">员工档案、角色与数据范围</h3>
+      <div class="bar" style="margin-bottom:8px">
+        <input id="fq" placeholder="搜姓名/服务标签" value="${esc(flt.q)}">
+        <select id="frole"><option value="">全部角色</option>${['admin','viewer','lead','operator','staff','streamer'].map(r=>`<option value="${r}" ${flt.role===r?'selected':''}>${r}</option>`).join('')}</select>
+        <select id="fstatus"><option value="">全部状态</option><option value="active" ${flt.status==='active'?'selected':''}>生效中</option><option value="disabled" ${flt.status==='disabled'?'selected':''}>已停用</option><option value="draft" ${flt.status==='draft'?'selected':''}>草稿待核验</option></select>
+        <button class="sec" onclick="flt={q:$('#fq').value,role:$('#frole').value,status:$('#fstatus').value};reloadList()">筛选</button>
+      </div>
+    </div>
+    <div style="max-height:560px;overflow:auto"><table><thead><tr><th>姓名 / 标签</th><th>角色</th><th>状态</th><th>负责运营标签 / 范围</th><th>已绑定身份</th><th>操作</th></tr></thead><tbody>
+    ${LIST.map(e=>`<tr>
+      <td><b>${esc(e.name)}</b><br><span class="muted">${esc(e.staffName||e.hostCode||'')}${e.staffKind?' · '+esc(e.staffKind):''}</span></td>
+      <td><span class="tag">${esc(roleLabel(e.role))}</span></td>
+      <td>${e.status==='active'?'<span class="tag ok">生效中</span>':(e.status==='disabled'?'<span class="tag bad">已停用</span>':'<span class="tag warn">草稿待核验</span>')}</td>
+      <td class="muted">scopeOps=${(e.scopeOps||[]).length} 组；小组=${(e.groupNames||[]).join(',')||'—'}${e.groupAggregate?'（开小组聚合）':''}${e.scopeAll?' 全量':''}<br>perms: ${['revenue','notes','photos'].filter(k=>e.perms&&e.perms[k]).join(',')||'仅基础非金额'}</td>
+      <td>${(e.bindings||[]).length} 个${(e.bindings||[]).length?'<br><span class="muted">含 '+esc((e.bindings[0].appId||'').slice(0,12))+'…</span>':''}</td>
+      <td>
+        <button class="sec" onclick='openEdit(${JSON.stringify(e.id)})'>编辑/绑定</button>
+        <button class="sec" onclick="previewEff('${e.id}')">生效预览</button>
+        <button class="${e.status==='active'?'warnb':'sec'}" onclick="toggleStatus('${e.id}','${e.status==='active'?'disabled':'active'}')">${e.status==='active'?'停用撤权':'启用'}</button>
+      </td></tr>`).join('')}
+    </tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h3>运营小组配置（用于负责人/小组聚合范围，不含成员明细下发）</h3>
+    <div class="bar"><input id="gName" placeholder="小组名，如：一组" style="width:140px"><input id="gOps" placeholder="包含的运营标签，用逗号分隔" style="width:420px"><input id="gNote" placeholder="备注(选填)"><button onclick="saveGroup()">保存小组</button></div>
+    <div class="bar">${Object.values(OPT.groups||{}).map(g=>`<span class="tag">${esc(g.name)}（${g.ops.length}个标签）<a href="javascript:void(0)" style="margin-left:6px;color:#8c2d38" onclick="delGroup('${esc(g.name)}')">删</a></span>`).join(' ')}</div>
+  </div>
+
+  <div class="card">
+    <h3>最近授权变更审计</h3>
+    <div style="max-height:280px;overflow:auto"><table><thead><tr><th>时间</th><th>操作</th><th>对象</th><th>摘要</th></tr></thead><tbody>
+    ${(OV.audit||[]).map(a=>`<tr><td class="muted">${esc(a.at)}</td><td>${esc(a.action)}</td><td class="mono">${esc(a.target)}</td><td>${esc(a.summary)}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`
+}
+function roleLabel(r){return {admin:'管理员',viewer:'管理层只读',lead:'团队负责人',operator:'运营',staff:'导师/师傅',streamer:'主播'}[r]||r}
+async function reloadList(){ const e=await api('/api/admin/employees',flt); LIST=(e.data&&e.data.list)||[]; render() }
+async function seedRoster(){ const r=await api('/api/admin/seed-roster',{includeStaffDrafts:true}); if(r.status===200){ alert('已按当前名册预分配：新增运营档案 '+r.data.result.createdOps+' 个（初始均未绑定飞书身份，需本人登录申请或管理员绑定后才生效）。'); loadAll() } }
+async function toggleStatus(id,status){ await api('/api/admin/set-status',{id,status}); loadAll() }
+async function rejectReq(reqId){ if(confirm('确认驳回该绑定申请？')){ await api('/api/admin/reject-request',{reqId}); loadAll() } }
+async function delGroup(name){ await api('/api/admin/delete-group',{name}); loadAll() }
+async function saveGroup(){ const r=await api('/api/admin/save-group',{name:$('#gName').value,ops:$('#gOps').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),note:$('#gNote').value}); if(r.status===200) loadAll() }
+
+function empFormHtml(e, includeBindings){
+  e=e||{role:'operator',status:'active',staffName:'',name:'',scopeOps:[],groupNames:[],hostAllow:[],hostDeny:[],perms:{},bindings:[]}
+  const opOpts=OPT.operatorLabels.map(o=>`<option value="${esc(o)}" ${(e.scopeOps||[]).includes(o)?'selected':''}>${esc(o)}</option>`).join('')
+  return `<div class="bar"><label class="inline">显示标签 <input id="eName" value="${esc(e.name)}" placeholder="如：张三"></label>
+    <label class="inline">角色 <select id="eRole">${['operator','lead','viewer','admin','staff','streamer'].map(r=>`<option value="${r}" ${e.role===r?'selected':''}>${roleLabel(r)}</option>`).join('')}</select></label>
+    <label class="inline">状态 <select id="eStatus"><option value="active" ${e.status==='active'?'selected':''}>生效中</option><option value="draft" ${e.status==='draft'?'selected':''}>草稿待核验</option><option value="disabled" ${e.status==='disabled'?'selected':''}>停用</option></select></label></div>
+    <div class="bar"><label class="inline">运营/师傅标签 staffName <input id="eStaffName" list="staffNamesDL" value="${esc(e.staffName)}" placeholder="运营本人姓名或师傅姓名"><datalist id="staffNamesDL">${OPT.operatorLabels.concat(OPT.staffNames||[]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,600).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+    <label class="inline">师傅类型 <select id="eStaffKind"><option value="operator" ${e.staffKind==='operator'?'selected':''}>运营</option><option value="artist" ${e.staffKind==='artist'?'selected':''}>化妆师</option><option value="tuner" ${e.staffKind==='tuner'?'selected':''}>调试师</option><option value="mentor" ${e.staffKind==='mentor'?'selected':''}>导师(看本人全部服务)</option><option value="" ${!e.staffKind?'selected':''}>不适用</option></select></label>
+    <label class="inline">主播编号(主播角色) <input id="eHostCode" value="${esc(e.hostCode||'')}" style="width:110px"></label></div>
+    <div class="bar" style="align-items:flex-start"><label class="inline" style="align-items:flex-start">授权运营标签(负责人/只读范围)<br><select id="eScopeOps" multiple size="5" style="width:240px">${opOpts}</select></label>
+    <div style="flex:1;min-width:260px"><div class="bar"><label class="inline">关联小组名(逗号分隔) <input id="eGroups" value="${esc((e.groupNames||[]).join(','))}"></label></div>
+    <div class="bar"><label class="inline"><input type="checkbox" id="eScopeAll" ${e.scopeAll?'checked':''}> 全量聚合范围</label>
+    <label class="inline"><input type="checkbox" id="eGroupAgg" ${e.groupAggregate?'checked':''}> 运营看所属小组非金额聚合</label></div>
+    <div class="bar"><label class="inline">补充授权主播编号(逗号分隔) <input id="eAllow" value="${esc((e.hostAllow||[]).join(','))}"></label></div>
+    <div class="bar"><label class="inline">排除主播编号(逗号分隔) <input id="eDeny" value="${esc((e.hostDeny||[]).join(','))}"></label></div></div></div>
+    <div class="bar"><span class="muted">独立授权（仅限本站原站，默认全部关闭）：</span>
+      <label class="inline"><input type="checkbox" id="eRev" ${e.perms&&e.perms.revenue?'checked':''}> 可看金额流水汇总</label>
+      <label class="inline"><input type="checkbox" id="eNotes" ${e.perms&&e.perms.notes?'checked':''}> 可看服务备注</label>
+      <label class="inline"><input type="checkbox" id="ePhotos" ${e.perms&&e.perms.photos?'checked':''}> 可看服务照片</label>
+    </div>`
+}
+function collectEmpForm(){
+  const sel=[...document.querySelectorAll('#eScopeOps option:checked')].map(o=>o.value)
+  return {
+    name:document.querySelector('#eName').value, role:document.querySelector('#eRole').value, status:document.querySelector('#eStatus').value,
+    staffName:document.querySelector('#eStaffName').value, staffKind:document.querySelector('#eStaffKind').value, hostCode:document.querySelector('#eHostCode').value,
+    scopeOps:sel, groupNames:document.querySelector('#eGroups').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+    scopeAll:document.querySelector('#eScopeAll').checked, groupAggregate:document.querySelector('#eGroupAgg').checked,
+    hostAllow:document.querySelector('#eAllow').value.split(/[,，\s]+/).filter(Boolean), hostDeny:document.querySelector('#eDeny').value.split(/[,，\s]+/).filter(Boolean),
+    perms:{ revenue:document.querySelector('#eRev').checked, notes:document.querySelector('#eNotes').checked, photos:document.querySelector('#ePhotos').checked }
+  }
+}
+function openModal(html){ const m=document.createElement('div'); m.className='modal-mask'; m.onclick=ev=>{if(ev.target===m)m.remove()}; m.innerHTML=`<div class="modal">${html}</div>`; document.body.appendChild(m); return m }
+function openNewEmp(){
+  openModal(`<h3>新建员工档案</h3>${empFormHtml()}<div class="bar" style="margin-top:12px"><button id="saveNew">保存</button></div>`)
+  document.querySelector('#saveNew').onclick=async()=>{ const r=await api('/api/admin/create-employee',collectEmpForm()); if(r.status===200){ document.querySelector('.modal-mask').remove(); loadAll() } else alert((r.data&&r.data.message)||'保存失败') }
+}
+function openApprove(reqId){
+  const r=OV.pendingRequests.find(x=>x.id===reqId); if(!r) return
+  const candidates=LIST.filter(e=>!e.bindings||e.bindings.length===0)
+  openModal(`<h3>审批绑定申请</h3>
+    <p class="muted">申请人：${esc(r.staffName)} · 申请角色：${esc(r.requestedRole||'未填')} · open_id 末尾核对：<span class="mono">${esc(r.openId.slice(-6))}</span></p>
+    <div class="bar"><label>分配到已有员工档案（也可选择新建）</label><select id="apTarget"><option value="">— 新建员工档案 —</option>${candidates.map(e=>`<option value="${e.id}">${esc(e.name)}（${roleLabel(e.role)} / ${esc(e.staffName)}）</option>`).join('')}</select></div>
+    ${empFormHtml({name:r.staffName,role:r.requestedRole||'operator',staffName:r.staffName,staffKind:r.requestedRole==='staff'?'mentor':'operator'})}
+    <div class="bar" style="margin-top:10px"><button id="apBtn">确认批准并绑定</button><span class="muted">确认人即当前管理员，操作记入审计</span></div>`)
+  document.querySelector('#apBtn').onclick=async()=>{
+    const target=document.querySelector('#apTarget').value
+    const body= target ? { reqId, employeeId:target, patch:collectEmpForm() } : { reqId, ...collectEmpForm() }
+    const res=await api('/api/admin/approve-request',body)
+    if(res.status===200){ document.querySelector('.modal-mask').remove(); loadAll() } else alert('批准失败：'+((res.data&&res.data.message)||res.status))
+  }
+}
+function openEdit(id){
+  const e=LIST.find(x=>x.id===id); if(!e) return
+  openModal(`<h3>编辑员工 / 绑定解绑 · ${esc(e.name)}</h3>
+    ${empFormHtml(e,true)}
+    <div class="bar"><button id="upBtn">保存档案修改</button><button class="sec" id="forceOffline">强制注销其全部会话</button></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+    <h3>绑定的心光核验身份 (app_id + open_id)</h3>
+    ${(e.bindings&&e.bindings.length)?e.bindings.map(b=>`<div class="bar"><span class="mono">app_id=${esc(b.appId)}<br>open_id=${esc(b.openId)}</span><button class="warnb" onclick="unbindNow('${e.id}','${esc(b.openId)}')">解绑并踢下线</button></div>`).join(''):'<p class="muted">当前未绑定任何飞书身份（本人无法访问受限数据）。</p>'}
+    <div class="bar" style="margin-top:10px"><input id="newOpenId" placeholder="粘贴经核对的心光 open_id（ou_ 开头）" style="width:380px"><button class="sec" onclick="bindNow('${e.id}')">绑定身份并激活</button></div>`)
+  document.querySelector('#upBtn').onclick=async()=>{ const r=await api('/api/admin/update-employee',{id,...collectEmpForm()}); if(r.status===200){ document.querySelector('.modal-mask').remove(); loadAll() } else alert((r.data&&r.data.message)||'更新失败') }
+  document.querySelector('#forceOffline').onclick=async()=>{ await api('/api/admin/revoke-sessions',{id}); alert('已注销该员工全部在线会话') }
+}
+async function bindNow(id){
+  const openId=document.querySelector('#newOpenId').value.trim()
+  const r=await api('/api/admin/bind',{id,openId})
+  if(r.status===200){ document.querySelectorAll('.modal-mask').forEach(m=>m.remove()); loadAll() } else alert('绑定失败：'+((r.data&&r.data.message)||'可能与其他员工身份冲突'))
+}
+async function unbindNow(id,openId){ if(!confirm('解绑后该身份将立即退出并失去所有权限，确认？')) return; const r=await api('/api/admin/unbind',{id,openId}); if(r.status===200){ document.querySelectorAll('.modal-mask').forEach(m=>m.remove()); loadAll() } }
+async function previewEff(id){
+  const r=await api('/api/admin/preview-effective',{id,days:7})
+  if(r.status!==200) return
+  const d=r.data
+  openModal(`<h3>权限生效结果预览（模拟该员工实际可见内容）</h3>`+
+    (d.status!=='active'?`<p class="warnb" style="color:#8c2d38">${esc(d.message||d.status)}</p>`:`<p>范围说明：<b>${esc(d.scopeLabel)}</b> · 可见主播数：<b>${d.visibleHostCount}</b></p>
+    <p class="muted">能力：列表=${d.features.canListHosts}，服务记录=${d.features.canViewServiceRecords}，金额=${d.features.canViewRevenue}，可进心光=${d.features.canWorkspace}</p>
+    <table><thead><tr><th>实际下发指标</th><th>数值</th><th>口径说明</th></tr></thead><tbody>${(d.effectiveMetrics||[]).map(m=>`<tr><td>${esc(m.title)}</td><td>${m.value==null?'—':m.value+' '+esc(m.unit||'')}</td><td class="muted">${esc(m.note)}</td></tr>`).join('')}</tbody></table>`))
+}
+loadAll()
+</script>
+</body>
+</html>

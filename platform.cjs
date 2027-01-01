@@ -5,7 +5,7 @@ module.exports=({root,media,people,metrics,unpack})=>{
  const legacy=path.join(root,'..','综合版','综合看板.html')
  const archive=fs.existsSync(path.join(root,'archive.html'))?path.join(root,'archive.html'):
   (path.basename(root)!=='calendar-demo'&&fs.existsSync(legacy)?legacy:sample)
- const pages=new Map(Object.entries({'/':file('platform.html'),'/calendar':file('calendar.html'),'/analytics':path.join(root,'platform-private.html'),'/archive':archive,'/services':file('evidence.html'),'/tuner':file('tuner.html'),'/permissions':file('access.html')}))
+ const pages=new Map(Object.entries({'/':file('platform.html'),'/calendar':file('calendar.html'),'/overview':file('overview.html'),'/analytics':path.join(root,'platform-private.html'),'/archive':archive,'/services':file('evidence.html'),'/tuner':file('tuner.html'),'/permissions':file('access.html')}))
  let fixture,tunes
  function tuning(){
   return tunes??=media.data.rows.filter(e=>e.kind==='调试').map(({host,date,time,person,style,end,reason,days,photos})=>{

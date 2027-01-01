@@ -1,11 +1,30 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主播经营分析 · 联合工作台</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100dvh;background:#f3f6f9;color:#183349}header,nav{display:flex;align-items:center;gap:10px;padding:0 3%;flex-wrap:wrap}header{background:#102d3c;color:white;padding-block:10px}strong{font-size:18px;margin-right:2vw}strong span{color:#50e3c6;margin-right:10px}small{margin-left:auto;color:#bfdae1}button{background:none;border:none;font:inherit;cursor:pointer;border-radius:7px;padding:9px 15px;color:inherit;white-space:nowrap}header button{color:#d2e1ed}header button.on,header button:hover{background:#087e75;color:white}nav{background:white;box-shadow:0 1px #dbe5eb;padding-block:5px;gap:2px}nav button.on,nav button:hover{color:#00796d;background:#e6f7f4;font-weight:bold}iframe{width:100%;border:0;flex:1;min-height:0} @media(max-width:850px){small{font-size:11px}button{padding:7px 9px}strong{width:100%}header{gap:4px}}
+
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI","Helvetica Neue",sans-serif;display:flex;flex-direction:column;height:100dvh;background:#f5f1ec;color:#26211e;font-variant-numeric:tabular-nums}
+header,nav{display:flex;align-items:center;gap:8px;padding:0 24px;flex-wrap:wrap}
+header{background:#fcf9f5;border-bottom:1px solid #ebe5dc;padding-top:11px;padding-bottom:11px;gap:14px}
+strong{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;color:#26211e;margin-right:18px;display:inline-flex;align-items:center}
+#roles{display:flex;gap:2px;background:#ece7e0;padding:2px;border-radius:7px}
+#roles button{color:#5d534c;padding:6px 14px;font-weight:400;font-size:13px;border-radius:5px}
+#roles button:hover{color:#342a27;background:#ebe4da}
+#roles button.on{background:#56252e;color:#fff;font-weight:500;box-shadow:none}
+#roles button.on:hover{background:#56252e;color:#fff}
+small{margin-left:auto;color:#9c9088;font-size:12px}
+button{background:none;border:none;font:inherit;cursor:pointer;border-radius:8px;padding:8px 14px;color:inherit;white-space:nowrap;transition:background .12s,color .12s}
+nav{background:#faf8f4;border-bottom:1px solid #e9e2d9;padding-top:6px;padding-bottom:6px;gap:2px}
+nav button{color:#5d534c;font-weight:400;font-size:13px;padding:6px 13px;border-radius:5px}
+nav button:hover{color:#26211e;background:#efeae3}
+nav button.on{background:#56252e;color:#fff;font-weight:500;box-shadow:none}
+iframe{width:100%;border:0;flex:1;min-height:0;background:#f5f1ec}
+@media(max-width:850px){small{font-size:11px}button{padding:7px 9px}strong{width:100%;margin-right:0}header{gap:6px;padding-inline:12px}nav{padding-inline:12px}}
+
 </style>
-<header><strong><span>◈</span>主播经营分析</strong><div id="roles"></div><small>本机管理员预览 · 全量可见 · 日数据截至 12/23</small></header><nav id="tabs"></nav>
+<header><strong>主播经营分析</strong><div id="roles"></div><small id="endTip">本机管理员预览 · 全量可见</small></header><nav id="tabs"></nav>
 <script>
 const menu={
- '运营端':{cal:'主播档案',ops:'主播异动',art:'化妆记录',tech:'调试记录'},
+ '运营端':{ov:'团队概览',cal:'主播档案',ops:'主播异动',art:'化妆记录',tech:'调试记录',fav:'我的收藏'},
  '化妆师端':{artist:'服务效果与妆容',art:'化妆记录',cal:'主播档案'},
  '调试师端':{tuner:'调试效果与归属',tech:'调试记录',cal:'主播档案'},
  '管理端':{ops:'全局异动',artist:'化妆分析',tuner:'调试分析',all:'服务图片',cal:'主播档案',permissions:'权限模拟',archive:'历史看板'}
@@ -17,16 +36,24 @@ function buttons(id,items,selected,click){
   const b=document.createElement('button');b.textContent=title;b.className=key===selected?'on':'';b.onclick=()=>click(key);return b
  }))
 }
-window.calendarRoute=h=>{hash=h;if(active==='cal')history.replaceState(null,'',h||'/')}
+window.calendarRoute=h=>{hash=h;if(active==='cal'||active==='fav')history.replaceState(null,'',h||'/')}
 window.openHost=(u,m,d)=>{hash='#'+u+'/'+m+'/'+d;show('cal')}
 window.evidence=(kind,u)=>show(kind,u)
+function calTail(key){
+ const m=(hash||'').match(/^#(\d+)\/(cal|course|star|pano)\/(2026-\d\d)$/)
+ if(!m)return hash||''
+ let md=m[2]
+ if(key==='fav')md='star'
+ else if(key==='cal'&&md==='star')md='cal'
+ return '#'+m[1]+'/'+md+'/'+m[3]
+}
 function show(key,u=''){
  active=key
- buttons('roles',Object.fromEntries(Object.keys(menu).map(k=>[k,k])),role,k=>{role=k;show(Object.keys(menu[k])[0])})
+ buttons('roles',Object.fromEntries(Object.keys(menu).map(k=>[k,k])),role,k=>{role=k;show(k==='运营端'?'cal':Object.keys(menu[k])[0])})
  buttons('tabs',menu[role],key,k=>show(k))
- const id=key==='cal'?'calendar':['ops','artist'].includes(key)?'analytics':['all','art','tech'].includes(key)?'services':key
- const tail=id==='calendar'?hash:id==='analytics'?'#'+key:id==='services'?'#'+key+'/'+u:id==='permissions'?'?demo=4':''
- history.replaceState(null,'',key==='cal'&&hash?hash:'/')
+ const id=key==='ov'?'overview':key==='cal'||key==='fav'?'calendar':['ops','artist'].includes(key)?'analytics':['all','art','tech'].includes(key)?'services':key
+ const tail=id==='calendar'?calTail(key):id==='overview'?'':id==='analytics'?'#'+key:id==='services'?'#'+key+'/'+u:id==='permissions'?'?demo=4':''
+ history.replaceState(null,'',(key==='cal'||key==='fav')&&tail?tail:'/')
  for(const f of Object.values(frames))f.hidden=true
  let f=frames[id]
  if(id==='services'&&f&&f.dataset.tail!==tail){f.remove();f=null}
@@ -37,6 +64,7 @@ function show(key,u=''){
  }
  f.dataset.tail=tail;f.hidden=false
 }
-window.onhashchange=()=>{hash=location.hash;show('cal')}
+window.onhashchange=()=>{hash=location.hash;if(active==='cal'||active==='fav')show(active);else show('cal')}
+fetch('/data',{method:'POST',headers:{'Content-Type':'application/json','X-Booking':'1'},body:JSON.stringify({action:'list',host:''})}).then(r=>r.json()).then(d=>{if(d&&d.end)$('endTip').textContent='本机真实数据预览 · 全量可见 · 日数据截至 '+d.end.slice(5).replace('-','/')}).catch(()=>{$('endTip').textContent='本机真实数据预览 · 全量可见'})
 show('cal')
 </script></html>

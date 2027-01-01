@@ -42,3 +42,24 @@
 !/package_preview.cjs
 !/cloud_preview.cjs
 !/test_platform.cjs
+
+# 全景与团队概览聚合模块（calendar_server.cjs 依赖）
+!/panorama.cjs
+!/overview.cjs
+
+# 心光工作台接入：正式按人授权服务、飞书 SSO、角色权限与 V2 接口
+!/package.json
+!/.gitattributes
+!/authz_store.cjs
+!/insights_core.cjs
+!/insights_workspace.cjs
+!/feishu_sso.cjs
+!/official_server.cjs
+!/official.html
+!/admin.html
+!/init_official_store.cjs
+!/sync_official_data.cjs
+!/test_official_server.cjs
+!/smoke_official_local.cjs
+!/probe_yaoxu_readonly.py
+!/OFFICIAL_DEPLOY_RUNBOOK.md

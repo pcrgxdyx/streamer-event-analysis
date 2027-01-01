@@ -1,15 +1,125 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>直播日历 · 运营复盘</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#183246;font:14px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1550px;margin:auto;padding:18px 3%}header,.line,nav,.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#102e41;color:white;padding:15px 3%;justify-content:space-between}header b{color:#74e4c8}header small{color:#d2e5ee}
-h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px}small,.muted{color:#607789;font-size:12px}button,input,select,textarea{padding:8px 12px;color:#19394c;background:white;border:1px solid #c9d7df;border-radius:8px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#e3f6f0;border-color:#15967e}.active,.primary,button.active:hover{background:#087d70;color:white;border-color:#087d70}button:disabled{opacity:.38;cursor:default}nav{margin:15px 0}nav button{border:none;font-weight:bold}section,.cards>div{border:1px solid #e0e8ed;background:white;border-radius:14px;padding:16px;margin:12px 0;min-width:0}.cards,.pair,.triple{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.cards>div{margin:0}.cards strong{display:block;font-size:23px;margin-top:3px}.pair{grid-template-columns:1fr 1fr}.triple{grid-template-columns:repeat(3,1fr)}.tools{margin:12px 0}
-#month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.week{text-align:center;font-size:12px;color:#627886;padding:4px}.day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:108px;padding:9px 10px;border-color:#e2e9ed;border-radius:9px;text-align:left}.day strong{font-size:17px}.dim{opacity:.32}.quiet{background:#f8fafb}.day.mark{border-color:#e5af43;background:#fffaf0}.badge{display:inline-block;font-size:11px;background:#e4f3ef;color:#087563;border-radius:5px;padding:2px 5px;margin:2px 3px 0 0}.blue{background:#e9f1fe;color:#3266a0}.purple{background:#f1eafb;color:#76509e}.gold{color:#9b6305;background:#ffefca}.down{color:#b6503e}.up{color:#008571}.wide{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #ebf0f3}th{color:#527083;background:#f4f8fa}tr.pick{cursor:pointer}tr.pick:hover{background:#effaf7}.pad{margin-top:12px}.pic{background:#eef3f6;text-align:center;min-height:130px;border-radius:10px;display:grid;place-items:center;margin:8px 0;color:#5b7487}.pic img{height:280px;max-width:100%;object-fit:contain;cursor:zoom-in}dialog{border:0;border-radius:16px;color:inherit;width:min(890px,95vw);max-height:92vh;padding:24px}dialog::backdrop{background:#102739bb}#big{max-height:75vh;max-width:100%}#editor{display:grid;grid-template-columns:1fr 1fr;gap:6px}#editor label{background:#f2f6f8;padding:6px 9px;border-radius:8px;display:flex;align-items:center;font-size:13px;gap:5px}#editor input[type=number]{width:78px;margin-left:auto}input[type=checkbox]{accent-color:#087d70}textarea{width:100%}.callout{background:#f0f6fa;padding:12px;border-radius:9px;margin:10px 0}#msg{color:#a45212}#query{width:205px}.float{margin-left:auto}svg{display:block;width:100%}#error{color:#b6503e}a{color:#087d70}
+*{box-sizing:border-box}body{margin:0;background:#f5f1ec;color:#26211e;font:13px/1.55 "PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1550px;margin:auto;padding:18px 3%}header,.line,nav,.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}header{background:#342a27;color:white;padding:15px 3%;justify-content:space-between}header b{color:#632c38}header small{color:#8c7f78}
+h1,h2,p{margin:0}h1{font-size:23px}h2{font-size:17px}small,.muted{color:#85786f;font-size:12px}button,input,select,textarea{padding:8px 12px;color:#342a27;background:white;border:1px solid #ded6cc;border-radius:8px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#f7efe9;border-color:#4a8268}.active,.primary,button.active:hover{background:#632c38;color:white;border-color:#632c38}button:disabled{opacity:.38;cursor:default}nav{margin:15px 0}nav button{border:none;font-weight:bold}section,.cards>div{border:1px solid #ebe5dc;background:white;border-radius:14px;padding:16px;margin:12px 0;min-width:0}.cards,.pair,.triple{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}.cards>div{margin:0}.cards strong{display:block;font-size:23px;margin-top:3px}.pair{grid-template-columns:1fr 1fr}.triple{grid-template-columns:repeat(3,1fr)}.tools{margin:12px 0}
+#month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}.week{text-align:center;font-size:12px;color:#85786f;padding:4px}.day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:108px;padding:9px 10px;border-color:#ebe5dc;border-radius:9px;text-align:left}.day strong{font-size:17px}.day .who{display:flex;flex-wrap:wrap;gap:1px 8px;line-height:1.35}.day .who small{font-size:11px;color:#6f625b}.day .who small.chg{color:#8a5c14;font-weight:600}.dim{opacity:.32}.quiet{background:#faf8f4}.day.mark{border-color:#dcb98a;background:#fdf8ef}.badge{display:inline-block;font-size:11px;background:#edf5f0;color:#3f7d63;border-radius:5px;padding:2px 5px;margin:2px 3px 0 0}.blue{background:#eef1f5;color:#4a6f92}.purple{background:#f2eef7;color:#6d5088}.gold{color:#8f4f2e;background:#f7ecd8}.down{color:#b4483d}.up{color:#3f7d63}.wide{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid #f1ece5}th{color:#756860;background:#faf7f2}tr.pick{cursor:pointer}tr.pick:hover{background:#faf5ef}.pad{margin-top:12px}.pic{background:#f4efe8;text-align:center;min-height:130px;border-radius:10px;display:grid;place-items:center;margin:8px 0;color:#85786f}.pic img{height:280px;max-width:100%;object-fit:contain;cursor:zoom-in}dialog{border:0;border-radius:16px;color:inherit;width:min(890px,95vw);max-height:92vh;padding:24px}dialog::backdrop{background:#102739bb}#big{max-height:75vh;max-width:100%}#editor{display:grid;grid-template-columns:1fr 1fr;gap:6px}#editor label{background:#faf7f2;padding:6px 9px;border-radius:8px;display:flex;align-items:center;font-size:13px;gap:5px}#editor input[type=number]{width:78px;margin-left:auto}input[type=checkbox]{accent-color:#632c38}textarea{width:100%}.callout{background:#f7f3ee;padding:10px 12px;border-radius:8px;margin:10px 0;font-size:12px;color:#6e645d}#msg{color:#a45212}#query{width:205px}.float{margin-left:auto}svg{display:block;width:100%}#error{color:#b4483d}a{color:#632c38}
 @media(max-width:900px){.pair,.triple,#editor{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}#month{min-width:840px}.cards strong{font-size:18px}main{padding:10px}}
-#trend{margin:0 0 14px;border-bottom:1px solid #e5ebf0;padding:6px 0 10px}#trend svg{width:100%;height:220px}#trend .plot{position:relative}#trend text{font:11px "Microsoft YaHei",sans-serif;fill:#536d81}#trend .cursor{fill:transparent;cursor:pointer}#trend .cursor:hover,#trend .cursor:focus{fill:#0f8a7a12;outline:none}#tip{position:absolute;pointer-events:none;z-index:5;top:4px;white-space:pre-line;color:white;background:#102e41f5;padding:10px 14px;border-radius:9px;font-size:12px;max-width:220px}#trend summary{list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#1b394b;cursor:pointer}#trend summary:after{margin-left:auto;content:"展开趋势";font-size:12px;color:#087d70}#trend[open] summary:after{content:"收起趋势"}#trend .key{display:inline-block;width:21px;border-top:3px solid #078574;vertical-align:middle;margin-right:5px}#trend .key.base{border-top:2px dashed #647fb8}
-body.embedded header{display:none}body.embedded main{padding-top:12px}</style>
-<header><div><b>◈　服务表现分析</b>　 /　运营端　 /　主播档案</div><small>本机管理员预览　·　日汇总　·　后台截至 2026-12-23</small></header>
-<main><div class="line"><div><h1 id="person">正在加载主播…</h1><small id="sub"></small></div><div class="tools"><input id="query" placeholder="搜索主播编号 / 昵称" list="matches"><datalist id="matches"></datalist><button id="go">切换主播</button><button id="example">查看示例主播</button></div></div>
+#trend{margin:0 0 14px;border-bottom:1px solid #ebe5dc;padding:6px 0 10px}#trend svg{width:100%;height:220px}#trend .plot{position:relative}#trend text{font:11px "Microsoft YaHei",sans-serif;fill:#7c6f67}#trend .cursor{fill:transparent;cursor:pointer}#trend .cursor:hover,#trend .cursor:focus{fill:#0f8a7a12;outline:none}#tip{position:absolute;pointer-events:none;z-index:5;top:4px;white-space:pre-line;color:white;background:#342a27f5;padding:10px 14px;border-radius:9px;font-size:12px;max-width:220px}#trend summary{list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#342a27;cursor:pointer}#trend summary:after{margin-left:auto;content:"展开趋势";font-size:12px;color:#632c38}#trend[open] summary:after{content:"收起趋势"}#trend .key{display:inline-block;width:21px;border-top:3px solid #632c38;vertical-align:middle;margin-right:5px}#trend .key.base{border-top:2px dashed #a3988e}
+body.embedded header{display:none}body.embedded main{padding-top:12px}
+#opFilter{max-width:210px}
+.picker-wrap{margin-top:0}
+.picker{position:relative;display:inline-block}
+.picker #query{width:250px}
+.picker-drop{position:absolute;top:calc(100% + 6px);right:0;width:390px;max-height:430px;overflow:auto;background:#fff;border:1px solid #dfd7cc;border-radius:12px;box-shadow:0 10px 30px rgba(16,46,65,.16);z-index:60;padding:5px}
+.pd-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;color:#85786f;border-bottom:1px solid #f4efe9;margin-bottom:3px}
+.pd-group{font-size:11px;color:#a2958e;padding:8px 10px 3px}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.opt-row:hover,.opt-row.hl{background:#efe7dc}
+.opt-left{display:flex;align-items:center;gap:6px;min-width:0}
+.opt-name{font-weight:600;color:#342a27;max-width:215px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt-name.noname{font-weight:400;color:#9c9088}
+.opt-id{font-size:12px;color:#85786f;flex-shrink:0}
+.pd-foot{font-size:12px;color:#9c9088;padding:8px 10px 4px;text-align:center;border-top:1px solid #f4efe9;margin-top:3px}
+/* 全景复盘 */
+.pano-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.pano-fact{background:#faf7f2;border:1px solid #efe8de;padding:12px 14px;border-radius:10px;cursor:pointer;font-size:13px;line-height:1.6;color:#4d413b;transition:background .12s}
+.pano-fact.warn{background:#fbf5ea;border-color:#f0e2c6}
+.pano-fact:hover{background:#f4ede4}
+.pano-fact .ft{display:block;font-weight:700;margin-bottom:4px;color:#632c38;font-size:13px}
+.pano-fact.warn .ft{color:#8a5c14}
+.seg{display:inline-flex;gap:3px;background:#f4f0ea;padding:3px;border-radius:10px}
+.seg button{border:0;padding:5px 12px;background:transparent;border-radius:7px;font-size:12px}
+.seg button.active{background:#632c38;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip-check{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid #e5ded4;border-radius:999px;font-size:12px;cursor:pointer;background:#fff;user-select:none}
+.chip-check.on{border-color:#d5b3ba;background:#f6eaec;color:#632c38;font-weight:600}
+.chip-check i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px}
+.pano-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#6f625b;margin:6px 0}
+.pano-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.mini-chart{background:#fcfaf7;border:1px solid #f0eae2;border-radius:10px;padding:10px 10px 4px}
+.mini-chart h3{font-size:13px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.rank-strip{margin-top:10px;background:#fcfaf7;border:1px solid #f0eae2;border-radius:10px;padding:8px 10px 2px}
+.pano-tip{position:fixed;pointer-events:none;z-index:120;background:#342a27f5;color:#fff;padding:9px 12px;border-radius:9px;font-size:12px;line-height:1.55;white-space:pre-line;max-width:300px;box-shadow:0 4px 16px rgba(0,0,0,.2);display:none}
+.lane-head{font-size:12px;color:#756860}
+.badge.gray{background:#f3f0ec;color:#85786f}
+.pano-bar{height:7px;border-radius:99px;background:#efe9e0;overflow:hidden;flex:1;min-width:40px}
+.pano-bar>i{display:block;height:100%;background:#632c38}
+.bars-inline{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:8px}
+.bars-inline>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:#85786f}
+.bars-inline b{width:70%;max-width:28px;background:#4a8268;border-radius:3px 3px 0 0;display:block}
+@media(max-width:1100px){.pano-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.pano-facts,.pano-grid{grid-template-columns:1fr}}
+
+/* 暖纸朱砂 · 去模板化第二版 */
+body{background:#f5f1ec;color:#26211e}
+h1,h2{font-family:inherit;font-weight:600;letter-spacing:0;color:#26211e}
+h1{font-size:21px}h2{font-size:15px}
+header{background:#faf8f4;border-bottom:1px solid #e9e2d9;color:#26211e;padding-block:11px}
+header>div{white-space:nowrap;flex-shrink:0;font-size:12px;color:#8c827a}
+header b{color:#26211e;font-family:inherit;font-weight:600;font-size:14px;white-space:nowrap;display:inline}
+header small{color:#8c827a;font-size:11px}
+button,input,select,textarea{border-color:#e2dbd2;color:#26211e;border-radius:6px;font-size:12px;padding:6px 11px}
+input,select{padding:6px 10px}
+button{transition:background .12s,border-color .12s,color .12s;cursor:pointer}
+button:hover{background:#f5f1eb;border-color:#c6b9ad}
+.active,.primary,button.active:hover{background:#56252e;color:#fff;border-color:#56252e}
+nav{margin:10px 0;gap:3px;border-bottom:1px solid #ece6de;padding-bottom:10px}
+nav button{border:none;background:transparent;font-weight:400;color:#5d534c;padding:6px 12px;font-size:13px;border-radius:5px}
+nav button:hover{background:#ebe6de;color:#26211e}
+nav button.active{background:#56252e;color:#fff;font-weight:500}
+.back-home{text-decoration:none;color:#8c827a!important;font-weight:400!important;font-size:12px;padding:6px 8px 6px 0!important;margin-right:4px}
+body.embedded .back-home{display:none}
+#edit{background:#fff;border:1px solid #e2dbd2;color:#26211e;font-weight:400}
+section{border:1px solid #ede7df;background:#fff;border-radius:10px;padding:16px 20px;margin:10px 0;box-shadow:none;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:14px 0}
+.cards>div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;min-width:0}
+.cards small{display:block;color:#8c827a;font-size:12px;line-height:1.5}
+.cards strong{display:block;font-size:25px;font-weight:600;color:#26211e;margin-top:6px;letter-spacing:-.01em;line-height:1.2}
+.cards strong .u{font-style:normal;font-size:13px;font-weight:400;color:#8c827a;margin-left:4px}
+.cards .rank-line{margin-top:6px;line-height:1.6}
+.cards strong.up{color:#3f7d63}.cards strong.down{color:#b4483d}
+.filter-bar{display:flex;gap:2px;flex-wrap:wrap}
+.filter-bar button{border:0;background:transparent;padding:5px 11px;font-size:12px;color:#5d534c;border-radius:5px}
+.filter-bar button:hover{background:#f2ede7}
+.filter-bar button.active{background:#56252e;color:#fff}
+.day{border:1px solid #efeae3!important;border-radius:8px;background:#fff;box-shadow:none}
+.day:hover{border-color:#cfc3b8!important;background:#fdfcfa}
+.day.mark{border-color:#e2c793!important;background:#fdfaf3}
+.quiet{background:#faf8f4}
+.badge{border-radius:4px;padding:1px 5px;font-size:11px;font-weight:400}
+.badge.blue{background:#f1f3f5;color:#5b7185}.badge.purple{background:#f3f0f6;color:#715e85}
+.pano-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;margin-top:12px}
+.pano-fact{background:transparent!important;border:0!important;border-top:1px solid #efeae3!important;border-radius:0!important;padding:11px 0 0!important;font-size:13px;line-height:1.7;color:#4d433d;cursor:pointer}
+.pano-fact.warn{background:transparent!important}
+.pano-fact:hover{background:transparent!important}
+.pano-fact:hover .ft{color:#8c3d38}
+.pano-fact .ft{display:block;font-weight:600;margin-bottom:3px;color:#26211e;font-size:13px}
+.pano-fact.warn .ft{color:#26211e}
+.seg{background:#f2ede7;padding:2px;border-radius:6px;gap:2px}
+.seg button{border-radius:4px;font-size:12px;padding:5px 11px;background:transparent;color:#5d534c}
+.seg button.active{background:#56252e;color:#fff}
+.chip-check{border:0!important;background:transparent!important;border-radius:5px;padding:5px 10px;font-size:12px;color:#5d534c}
+.chip-check:hover{background:#f2ede7}
+.chip-check.on{background:#f2ede7!important;color:#26211e;font-weight:500;border-color:transparent!important}
+.pano-bar{background:#efeae3;height:8px;border-radius:3px;overflow:hidden;flex:1}
+.pano-bar i{display:block;height:100%;background:#8c7d73;border-radius:3px}
+.a{color:#26211e}
+details.caliber{margin:10px 0}
+.caliber-body{font-size:12px;color:#8c827a;line-height:1.8;padding-top:8px}
+.pano-dil{background:transparent!important;padding:0!important}
+.pano-dil+.pano-dil{border-left:1px solid #efeae3;padding-left:28px!important}
+th{background:#faf8f5;color:#8c827a;font-weight:500;font-size:12px}
+td,th{border-bottom-color:#f3efe9}
+input[type=checkbox]{accent-color:#56252e}
+#trend summary:after{color:#8c827a}
+#trend .key{border-top-width:2px}
+@media(max-width:1100px){.pano-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.pano-facts,.pano-grid,.pair,.cards{grid-template-columns:1fr}.pano-dil+.pano-dil{border-left:0;padding-left:0!important}}
+</style>
+<header><div><b style="white-space:nowrap">主播档案</b><span style="margin:0 8px;color:#cfc6bc">/</span>服务表现分析</div><small id="cutoffTip">本机管理员预览　·　日汇总　·　后台截至 2026-12-24</small></header>
+<main><div class="line"><div><h1 id="person">正在加载主播…</h1><small id="sub"></small></div><div class="tools picker-wrap"><select id="opFilter" title="按运营筛选"><option value="">全部运营</option></select><div class="picker"><input id="query" placeholder="搜索主播编号 / 昵称" autocomplete="off"><div id="pickerDrop" class="picker-drop" style="display:none"></div></div><button id="go">切换主播</button><button id="example">查看示例主播</button></div></div>
 <div id="error"></div>
-<nav><button id="cal">直播日历</button><button id="course">才艺课程</button><button id="star">★ 我的收藏</button><select class="float" id="tpl"></select><button id="edit">模板设置</button></nav>
+<nav><a href="/" target="_top" class="back-home" title="返回含运营端/化妆师端/调试师端/管理端的完整工作台首页">‹ 四端工作台</a><button id="cal">直播日历</button><button id="course">才艺课程</button><button id="star">我的收藏</button><button id="pano">全景复盘</button><select class="float" id="tpl"></select><button id="edit">模板设置</button></nav>
 <div id="main"></div></main>
 <dialog id="modal"><div class="line"><h2>运营端 · 指标模板</h2><button id="close">关闭</button></div>
 <div class="tools"><input id="name" placeholder="DIY 模板名称" maxlength="24"><select id="rule"><option value="manual">DIY 自定义</option><option value="auto">自动适配</option></select>至少命中 <input id="need" type="number" min="1" max="16" style="width:70px"> 项</div>
@@ -19,7 +129,7 @@ body.embedded header{display:none}body.embedded main{padding-top:12px}</style>
 <script>
 const $=i=>document.getElementById(i),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),opt=(v,t,s)=>'<option value="'+esc(v)+'" '+(s?'selected':'')+'>'+esc(t)+'</option>',badge=(x,k='')=>'<span class="badge '+k+'">'+esc(x)+'</span>'
 let hub,id,P,dates,T,selected,metric=1,month='2026-12',filter='',token=0,ref='',draft,records
-const cutoff='2026-12-23',day=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%',fmt=(x,i=metric)=>x==null?'—':hub.metrics[i]==='进直播间转化率'?(x*100).toFixed(2)+'%':x.toLocaleString('zh',{maximumFractionDigits:2})
+let cutoff='2026-12-24',day=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),pct=v=>v==null?'—':(v>0?'+':'')+(100*v).toFixed(1)+'%',fmt=(x,i=metric)=>x==null?'—':hub.metrics[i]==='进直播间转化率'?(x*100).toFixed(2)+'%':x.toLocaleString('zh',{maximumFractionDigits:2})
 async function api(action,o={}){const r=await fetch('/data',{method:'POST',headers:{'Content-Type':'application/json','X-Booking':'1'},body:JSON.stringify({action,host:id,...o})});if(!r.ok)throw Error('数据加载失败');return r.json()}
 function initTemplates(){
  const preset=(name,auto,fields,need)=>({name,auto,need,fields:hub.metrics.map((m,i)=>({on:fields.includes(i),limit:50,lock:false}))})
@@ -64,7 +174,8 @@ function calc(){
 const makeups=d=>P.events.filter(x=>x.kind==='化妆'&&x.date===d)
 function tuning(d){const x=P.events.find(e=>e.kind==='调试'&&e.date<=d&&e.reason!=='同日后续已替换');return x&&(!x.end||x.end>=d)?x:null}
 const lessons=d=>P.lessons.filter(x=>x.date===d),live=d=>P.days[d]?.[2]>0,allDates=()=>[...new Set([...dates,...P.events.map(e=>e.date),...P.lessons.map(e=>e.date),...Object.keys(P.notes)])].sort().reverse()
-const fields=()=>hub.metrics.map((x,i)=>opt(i,x,i===metric)).join(''),cards=L=>'<div class=cards>'+L.map(([n,v])=>'<div><small>'+esc(n)+'</small><strong>'+esc(v)+'</strong></div>').join('')+'</div>'
+const fmtCardVal=v=>{const m=String(v).match(/^(.*?)(\s+(?:天|节|小时|人))$/);return m?esc(m[1])+'<i class="u">'+m[2]+'</i>':esc(v)};
+const fields=()=>hub.metrics.map((x,i)=>opt(i,x,i===metric)).join(''),cards=L=>'<div class=cards>'+L.map(([n,v])=>'<div><small>'+esc(n)+'</small><strong>'+fmtCardVal(v)+'</strong></div>').join('')+'</div>'
 function go(mode,d=''){location.hash=[id,mode,d||month].join('/')}
 function bind(){document.querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>go('day',el.dataset.date))}
 function monthBar(){
@@ -95,20 +206,88 @@ function mountTrend(days){
   let g='<svg aria-label="整月每日实际值与前七次正值均线" viewBox="0 0 '+w+' 220">'
   for(let j=0;j<=4;j++){
    const v=top*j/4
-   g+='<path stroke="#e4ebf0" d="M'+left+' '+Y(v)+'H'+(w-12)+'"/><text x="'+(left-9)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+   g+='<path stroke="#efeae3" d="M'+left+' '+Y(v)+'H'+(w-12)+'"/><text x="'+(left-9)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
   }
-  for(const field of ['base','v']){
-   const base=field==='base',color=base?'#647fb8':'#078574'
-   let path='',dots='',connected=false
-   items.forEach((it,i)=>{
-    const val=it?.[field]
-    if(val==null){connected=false;return}
-    const x=X(i),y=Y(val),hot=live(days[i])&&records[days[i]].alert,dim=document.querySelectorAll('#month .day')[i].classList.contains('dim')
-    path+=(connected?'L':'M')+x+' '+y;connected=true
-    if(!base)dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(dim?2:hot?5:3.6)+'" fill="'+(dim?'#bacdd1':hot?'#dc8a16':color)+'" stroke="white" stroke-width="1.3"/>'
+  const dayCells=[...document.querySelectorAll('#month .day')]
+  const match=days.map((d,i)=>!filter||!dayCells[i]?.classList.contains('dim'))
+  const HI='#b8842c',LO='#e5ded4'
+  const PAL=['#3e6b8e','#c07a3a','#7c5a9e','#b84a44','#3f7d63','#a65a78','#7a8450','#8d6e63','#5d8aa8','#9c7a3c']
+  // 人员配色模式：点「化妆 / 换妆」按化妆师，点「新调试」按调试师
+  let personKind=(filter==='化妆'||filter==='换妆')?'化妆':(filter==='新调试'?'调试':'')
+  let pLabel=personKind==='化妆'?'化妆师':'调试师'
+  let pName=[],pSwap=[],pColor=[],persons=[]
+  if(personKind){
+   const m=serviceDaily(personKind)
+   const evArr=Object.values(m).sort((a,b)=>a.date.localeCompare(b.date))
+   evArr.forEach(e=>{const nm=e.person||'未填姓名';if(!persons.includes(nm))persons.push(nm)})
+   let ptr=0,lastEv=null
+   days.forEach((d,i)=>{
+    while(ptr<evArr.length&&evArr[ptr].date<=d){lastEv=evArr[ptr];ptr++}
+    const nm=lastEv?(lastEv.person||'未填姓名'):null
+    pName[i]=nm
+    pSwap[i]=!!(lastEv&&lastEv.changed&&lastEv.date===d)
    })
-   g+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+(base?1.8:2.6)+'" stroke-linejoin="round" '+(base?'stroke-dasharray="5 5"':'')+'/>'+dots
+   pColor=pName.map(nm=>nm!=null?PAL[persons.indexOf(nm)%PAL.length]:'#a3988e')
+   if(!persons.length){personKind='';pLabel=''}
   }
+  if($('trendLegend')){
+   if(personKind){
+    const counts={}
+    pName.forEach((nm,i)=>{if(nm!=null&&items[i]?.v!=null)counts[nm]=(counts[nm]||0)+1})
+    const itemsL=persons.filter(nm=>counts[nm]>0).map(nm=>'<span style="display:inline-block;margin-right:10px;color:'+PAL[persons.indexOf(nm)%PAL.length]+';font-weight:600">● '+esc(nm)+'（'+counts[nm]+'天）</span>').join('')
+    $('trendLegend').innerHTML=itemsL+(counts[undefined]||pName.some(x=>x==null)?'<span style="color:#a3988e">● 未记录'+pLabel+'（灰）</span>':'')+'<span style="color:#7c5314">◎ 深色描边点=换人当天</span>　<i class="key base"></i>前 7 次有效均值'
+   }else{
+    $('trendLegend').innerHTML=!filter
+     ?'<i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#8a5c14">● 模板异动日</span>'
+     :'<i class="key" style="border-color:'+HI+'"></i>命中「'+esc(filter)+'」折线与圆点　<i class="key" style="border-color:#9fb4bd"></i>未命中（浅灰）　<i class="key base"></i>前 7 次有效均值'
+   }
+  }
+  if($('trendHint')){
+   $('trendHint').textContent=personKind
+    ?('按'+pLabel+'配色：每位'+pLabel+'固定一种颜色，颜色覆盖其服务后至下一次换人前的时段（连线中点过渡，换人后一小段立即变为新颜色）；深色描边圆点为换人当天。切回「全部」恢复默认绿线。')
+    :(!filter
+      ?'悬停查看数值，点击日期进入复盘。点「化妆 / 换妆」折线按化妆师分色，点「新调试」按调试师分色；其他筛选命中赭金色、未命中浅灰。'
+      :'当前筛选「'+filter+'」：命中的日期折线段与圆点标为橙色，未命中为浅灰（整月曲线保留，前 7 次基线虚线不变）。切回「全部」恢复默认配色。')
+  }
+  // 前 7 次基线虚线始终保留原样
+  {
+   let bp='',conn=false
+   for(let i=0;i<items.length;i++){
+    const val=items[i]?.base
+    if(val==null){conn=false;continue}
+    bp+=(conn?'L':'M')+X(i)+' '+Y(val);conn=true
+   }
+   g+='<path d="'+bp+'" fill="none" stroke="#a3988e" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 5"/>'
+  }
+  // 实际值折线
+  for(let i=0;i<items.length;i++){
+   const v=items[i]?.v
+   if(v==null)continue
+   const x=X(i),y=Y(v)
+   if(i>0&&items[i-1]?.v!=null){
+    const px=X(i-1),py=Y(items[i-1].v),mx=(px+x)/2,my=(py+y)/2
+    if(personKind){
+     g+='<line x1="'+px+'" y1="'+py+'" x2="'+mx+'" y2="'+my+'" stroke="'+pColor[i-1]+'" stroke-width="2.8" stroke-linecap="round"/>'
+     g+='<line x1="'+mx+'" y1="'+my+'" x2="'+x+'" y2="'+y+'" stroke="'+pColor[i]+'" stroke-width="2.8" stroke-linecap="round"/>'
+    }else{
+     const segHi=!filter||(match[i]||match[i-1])
+     g+='<line x1="'+px+'" y1="'+py+'" x2="'+x+'" y2="'+y+'" stroke="'+(segHi?(filter?HI:'#632c38'):LO)+'" stroke-width="'+(segHi&&filter?3:2.6)+'" stroke-linecap="round"/>'
+    }
+   }
+  }
+  items.forEach((it,i)=>{
+   const val=it?.v
+   if(val==null)return
+   if(personKind){
+    const sw=pSwap[i]
+    g+='<circle cx="'+X(i)+'" cy="'+Y(val)+'" r="'+(sw?5.8:4.2)+'" fill="'+pColor[i]+'" stroke="'+(sw?'#5c3d12':'white')+'" stroke-width="'+(sw?2:1.4)+'"/>'
+    return
+   }
+   const hot=live(days[i])&&records[days[i]].alert,ok=match[i]
+   const r=!filter?(hot?5:3.6):(ok?5:2.5)
+   const fill=!filter?(hot?'#b8842c':'#632c38'):(ok?HI:'#ddd5cc')
+   g+='<circle cx="'+X(i)+'" cy="'+Y(val)+'" r="'+r+'" fill="'+fill+'" stroke="white" stroke-width="1.3"/>'
+  })
   days.forEach((d,i)=>{
    const x=X(i)
    if(i%Math.max(1,Math.ceil(26/gap))===0)g+='<text x="'+x+'" y="205" text-anchor="middle">'+d.slice(8)+'</text>'
@@ -120,7 +299,8 @@ function mountTrend(days){
    const i=+zone.dataset.i,d=days[i],v=items[i]
    zone.onmouseenter=zone.onfocus=()=>{
     const tags=[makeups(d).length?'化妆':'',P.events.some(e=>e.date===d&&e.kind==='调试')?'新调试':'',lessons(d).length?'才艺课':'',P.notes[d]?.mark?'★ 我的收藏':''].filter(Boolean)
-    tip.textContent=d+'　'+(live(d)?'开播':d>cutoff?'待更新':'未确认开播')+'\n'+hub.metrics[metric]+'　'+fmt(v?.v)+'\n前 7 次均值　'+fmt(v?.base)+'\n相对增幅　'+pct(v?.delta)+(tags.length?'\n'+tags.join(' · '):'')
+    const head=personKind?(pLabel+'：'+(pName[i]||'未记录')+(pSwap[i]?'（换人当天）':'')+'\n'):(filter?('筛选「'+filter+'」：'+(match[i]?'命中':'未命中')+'\n'):'')
+    tip.textContent=head+d+'　'+(live(d)?'开播':d>cutoff?'待更新':'未确认开播')+'\n'+hub.metrics[metric]+'　'+fmt(v?.v)+'\n前 7 次均值　'+fmt(v?.base)+'\n相对增幅　'+pct(v?.delta)+(tags.length?'\n'+tags.join(' · '):'')
     tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(i)+(X(i)>w/2?-tip.offsetWidth-12:12)))+'px'
    }
    zone.onmouseleave=zone.onblur=()=>tip.hidden=true
@@ -131,16 +311,29 @@ function mountTrend(days){
  const ro=new ResizeObserver(()=>{if(plot.isConnected)paint();else ro.disconnect()})
  ro.observe(plot);paint()
 }
+function serviceDaily(kind){
+ const byDay=new Map()
+ P.events.filter(e=>e.kind===kind&&!(kind==='调试'&&e.reason==='同日后续已替换'))
+  .slice().sort((a,b)=>(a.date+'|'+(a.time||'')+'|'+(a.id||'')).localeCompare(b.date+'|'+(b.time||'')+'|'+(b.id||'')))
+  .forEach(e=>{const prev=byDay.get(e.date);byDay.set(e.date,Object.assign({},e,{count:prev?prev.count+1:1}))})
+ const arr=[...byDay.values()].sort((a,b)=>a.date.localeCompare(b.date))
+ arr.forEach((e,i)=>{e.prevPerson=i>0?arr[i-1].person:null;e.changed=i>0&&e.person!==arr[i-1].person})
+ return Object.fromEntries(arr.map(e=>[e.date,e]))
+}
 function calendar(){
  const first=month+'-01',last=day(new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).toISOString().slice(0,10),-1),days=Array.from({length:+last.slice(8)},(_,i)=>day(first,i))
- const count=fn=>days.filter(fn).length
+ const count=fn=>days.filter(fn).length,mkCh=serviceDaily('化妆'),tnCh=serviceDaily('调试')
  let grid=['一','二','三','四','五','六','日'].map(x=>'<div class="week">周'+x+'</div>').join('')+'<i></i>'.repeat((new Date(first).getUTCDay()+6)%7)
  for(const d of days){
  const r=records[d],x=r?.items[metric],mk=makeups(d),ts=P.events.filter(e=>e.kind==='调试'&&e.date===d),cs=lessons(d),note=P.notes[d],mark=note?.mark,hit=r?.alert&&live(d)
- const ok=!filter||({'异动':hit,'化妆':mk.length,'新调试':ts.length,'才艺课':cs.length,'我的收藏':mark,'开播':live(d)})[filter]
- grid+='<button data-date="'+d+'" class="day '+(ok?'':'dim ')+(mark?'mark ':'')+(live(d)?'':'quiet')+'"><div class="line"><b>'+Number(d.slice(8))+(mark?' ★':'')+'</b><small>'+(live(d)?fmt(P.days[d][2],2)+' h':d>cutoff?'待更新':P.days[d]?.[2]===0?'未开播':'时长缺失')+'</small></div><div class="line"><strong>'+fmt(x?.v)+'</strong><small class="'+(x?.delta>0?'up':'down')+'">'+(x?.delta!=null?pct(x.delta):'')+'</small></div><div>'+(mk.length?badge('妆 '+mk.length):'')+(ts.length?badge('调 '+ts.length,'blue'):'')+(cs.length?badge('课 '+cs.length,'purple'):'')+(hit?badge('异动 '+r.hits,'gold'):'')+'</div></button>'
+ const mc=mkCh[d],tc=tnCh[d],mkSwap=!!(mc&&mc.changed),tnSwap=!!(tc&&tc.changed)
+ const ok=!filter||({'异动':hit,'化妆':mk.length,'新调试':ts.length,'换妆':mkSwap,'换调':tnSwap,'才艺课':cs.length,'我的收藏':mark,'开播':live(d)})[filter]
+ let tip=d+(live(d)?('　开播 '+fmt(P.days[d][2],2)+'h'):'　未开播/无时长')
+ if(mc)tip+='\n化妆师：'+(mc.person||'未填')+(mc.prevPerson?('（上次：'+mc.prevPerson+(mc.changed?'，换人★':'，未换')+'）'):'（窗口内首次记录）')
+ if(tc)tip+='\n调试师：'+(tc.person||'未填')+(tc.prevPerson?('（上次：'+tc.prevPerson+(tc.changed?'，换人★':'，未换')+'）'):'（窗口内首次记录）')
+ grid+='<button data-date="'+d+'" title="'+esc(tip)+'" class="day '+(ok?'':'dim ')+(mark?'mark ':'')+(live(d)?'':'quiet')+'"><div class="line"><b>'+Number(d.slice(8))+(mark?' ★':'')+'</b><small>'+(live(d)?fmt(P.days[d][2],2)+' h':d>cutoff?'待更新':P.days[d]?.[2]===0?'未开播':'时长缺失')+'</small></div><div class="line"><strong>'+fmt(x?.v)+'</strong><small class="'+(x?.delta>0?'up':'down')+'">'+(x?.delta!=null?pct(x.delta):'')+'</small></div><div>'+(mk.length?badge('妆 '+mk.length):'')+(ts.length?badge('调 '+ts.length,'blue'):'')+(cs.length?badge('课 '+cs.length,'purple'):'')+(mkSwap?badge('换妆★','gold'):'')+(tnSwap?badge('换调★','gold'):'')+(hit?badge('异动 '+r.hits,'gold'):'')+'</div>'+(mc||tc?'<div class="who">'+(mc?'<small class="'+(mc.changed?'chg':'')+'">妆·'+esc(mc.person||'?')+'</small>':'')+(tc?'<small class="'+(tc.changed?'chg':'')+'">调·'+esc(tc.person||'?')+'</small>':'')+'</div>':'')+'</button>'
  }
- $('main').innerHTML=cards([['开播日 · 时长大于 0',count(live)+' 天'],['模板异动日',count(d=>live(d)&&records[d].alert)+' 天'],['化妆 / 完成调试',P.events.filter(x=>x.date.startsWith(month)&&x.kind==='化妆').length+' / '+P.events.filter(x=>x.date.startsWith(month)&&x.kind==='调试').length],['学员签到确认',P.lessons.filter(x=>x.date.startsWith(month)&&x.status==='已到课').length+' 节']])+'<section>'+monthBar()+'<details id="trend"><summary><b>'+esc(hub.metrics[metric])+' · 月度趋势</b><small><i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#b97612">● 模板异动日</span></small></summary><div id="linePlot" class="plot"></div><small>悬停查看数值，点击日期进入复盘。缺失值断线，真实 0 保留。筛选会突出匹配点，趋势保留整月。</small></details><div class="line"><b>'+esc(hub.metrics[metric])+' · 每日表现</b><div>'+['','开播','异动','化妆','新调试','才艺课','我的收藏'].map(x=>'<button data-f="'+x+'" class="'+(x===filter?'active':'')+'">'+(x||'全部')+'</button>').join(' ')+'</div></div><div class=wide><div id=month>'+grid+'</div></div><p class="muted pad">单击日期进入复盘 · 课标记包含报名和历史签到，点开查看状态。化妆和调试仅接入 12 月记录，调试标记仅指当日新完成。筛选后未匹配日期置灰。</p></section>'
+ $('main').innerHTML=cards([['开播日 · 时长大于 0',count(live)+' 天'],['模板异动日',count(d=>live(d)&&records[d].alert)+' 天'],['化妆 / 完成调试',P.events.filter(x=>x.date.startsWith(month)&&x.kind==='化妆').length+' / '+P.events.filter(x=>x.date.startsWith(month)&&x.kind==='调试').length],['学员签到确认',P.lessons.filter(x=>x.date.startsWith(month)&&x.status==='已到课').length+' 节']])+'<section>'+monthBar()+'<details id="trend" open><summary><b>'+esc(hub.metrics[metric])+' · 月度趋势</b><small id="trendLegend"><i class="key"></i>实际值　<i class="key base"></i>前 7 次有效均值　<span style="color:#8a5c14">● 模板异动日</span></small></summary><div id="linePlot" class="plot"></div><small id="trendHint" style="display:block;padding:4px 0 10px">点击日期进入当日复盘；点击下方「化妆 / 换妆」或「新调试」可按服务人给折线上色。</small></details><div class="line" style="margin-top:8px"><b style="font-size:14px;font-weight:600">'+esc(hub.metrics[metric])+' · 每日表现</b><div class="filter-bar">'+['','开播','异动','化妆','新调试','换妆','换调','才艺课','我的收藏'].map(x=>'<button data-f="'+x+'" class="'+(x===filter?'active':'')+'">'+(x||'全部')+'</button>').join(' ')+'</div></div><div class=wide style="margin-top:8px"><div id=month>'+grid+'</div></div><p class="muted" style="margin:10px 0 0">点击日期进入复盘；「换妆 / 换调」浅金标表示当日化妆师/调试师与上一次不同（悬停格子查看对比）。</p></section>'
  mountTrend(days);wireMonth('cal');document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;calendar()})
 }
 function courseRows(L){
@@ -177,12 +370,19 @@ function stars(){
 }
 function graph(d){
  let L=Array.from({length:15},(_,i)=>day(d,i-7)),v=L.map(x=>P.days[x]?.[metric]),max=Math.max(1,...v.filter(n=>n!=null)),X=i=>55+70*i,Y=n=>156-126*n/max
- let g='<svg viewBox="0 0 1090 200" style="min-width:850px"><rect x="514" width="62" height="195" fill="#edf6f4"/><path d="M15 156 H1080" stroke="#d1dae3"/>'
+ let g='<svg viewBox="0 0 1090 200" style="min-width:850px"><rect x="514" width="62" height="195" fill="#f4f0ea"/><path d="M15 156 H1080" stroke="#ddd4c8"/>'
  v.forEach((n,i)=>{let x=X(i),y=Y(n)
- if(n!=null&&v[i-1]!=null)g+='<path d="M'+X(i-1)+' '+Y(v[i-1])+' L'+x+' '+y+'" stroke="#088476" stroke-width="3"/>'
- if(n!=null)g+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(i===7?'#d89d39':'#088476')+'"/>'
- g+='<text x="'+x+'" y="'+(n==null?138:y-10)+'" text-anchor="middle" font-size="12">'+fmt(n)+'</text><text x="'+x+'" y="181" text-anchor="middle" fill="#637889" font-size="13">'+(i===7?'当天':L[i].slice(5))+'</text>'})
+ if(n!=null&&v[i-1]!=null)g+='<path d="M'+X(i-1)+' '+Y(v[i-1])+' L'+x+' '+y+'" stroke="#4a8268" stroke-width="3"/>'
+ if(n!=null)g+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(i===7?'#d89d39':'#4a8268')+'"/>'
+ g+='<text x="'+x+'" y="'+(n==null?138:y-10)+'" text-anchor="middle" font-size="12">'+fmt(n)+'</text><text x="'+x+'" y="181" text-anchor="middle" fill="#85786f" font-size="13">'+(i===7?'当天':L[i].slice(5))+'</text>'})
  return g+'</svg>'
+}
+const IMG_CACHE=new Map()
+async function loadPhoto(id,index){
+ const key=id+'#'+index
+ if(IMG_CACHE.has(key))return IMG_CACHE.get(key)
+ try{const r=await api('photo',{id,index});IMG_CACHE.set(key,r);if(IMG_CACHE.size>16)IMG_CACHE.delete(IMG_CACHE.keys().next().value);return r}
+ catch{await new Promise(s=>setTimeout(s,1200));const r=await api('photo',{id,index});IMG_CACHE.set(key,r);if(IMG_CACHE.size>16)IMG_CACHE.delete(IMG_CACHE.keys().next().value);return r}
 }
 function photos(d,box,editable){
  const t=tuning(d),L=[...makeups(d),...(t&&!t.reason?[t]:[])]
@@ -198,10 +398,10 @@ function photos(d,box,editable){
  if(!r.photos){pic.textContent='该记录没有上传图片';return}
  for(let j=0;j<r.photos;j++){const b=document.createElement('button');b.textContent='图 '+(j+1);b.className=j===i?'active':'';b.onclick=()=>show(j);bar.append(b)}
  if(editable){const b=document.createElement('button');const label=()=>b.textContent=draft.photos.includes(key)?'★ 已标此图':'☆ 标此图';label();b.onclick=()=>{if(draft.photos.includes(key))draft.photos=draft.photos.filter(x=>x!==key);else{draft.photos.push(key);$('mark').checked=true}label();$('feedback').textContent='点击保存标注后生效'};bar.append(b)}
- pic.textContent='从飞书读取中…'
- try{const {url}=await api('photo',{id:r.id,index:i});if(version!==token||request!==number)return
+ pic.style.cursor='';pic.onclick=null;pic.textContent='从飞书读取中…'
+ try{const {url}=await loadPhoto(r.id,i);if(version!==token||request!==number)return
  const img=new Image();img.src=url;img.onclick=()=>{$('big').src=url;$('light').showModal()};img.onerror=()=>pic.textContent='暂不支持该图片格式';pic.replaceChildren(img)
- }catch{if(request===number)pic.textContent='图片读取失败，点击图号重试'}
+ }catch{if(request===number){pic.textContent='图片读取失败（已自动重试），点此重试';pic.style.cursor='pointer';pic.onclick=()=>{pic.style.cursor='';pic.onclick=null;IMG_CACHE.delete(key);show(i)}}}
  }
  const right=box.id==='right'&&d===location.hash.split('/').at(-1);const fav=(P.notes[d]?.photos||[]).find(k=>L.some(r=>(right?r.kind==='调试':r.kind==='化妆')&&k.startsWith(r.id+'#')))
  sel.value=String(fav?L.findIndex(r=>fav.startsWith(r.id+'#')):right&&t&&!t.reason?L.length-1:0)
@@ -214,7 +414,7 @@ function detail(d){
  const refs=allDates().filter(x=>makeups(x).length||tuning(x)||P.notes[x]?.mark)
  const display=x=>x===d?'当日调试 / 化妆':x+(P.notes[x]?.primary?' ★ 首选':P.notes[x]?.mark?' ★ 我的收藏':'')
  $('main').innerHTML='<div class=line><div class=tools><button id=calendarBack>← 返回月历</button><h2>'+d+'　'+(live(d)?'直播日复盘':d>cutoff?'后台待更新':'当日档案')+'</h2></div><div>'+(before?'<button data-date="'+before+'">上一开播日</button>':'')+(after?'<button data-date="'+after+'">下一开播日</button>':'')+'</div></div>'+
- cards([['有效开播时长',fmt(P.days[d]?.[2],2)+' h'],['场观',fmt(P.days[d]?.[1],1)],['直播流水',fmt(P.days[d]?.[0],0)],['模板命中',r?r.hits+' / '+T[selected].fields.filter(f=>f.on).length+(r.alert?' · 异动':''):'—']])+
+ (()=>{const sup=hub.supplement&&hub.supplement.supplemented_dates.includes(d);return cards([['有效开播时长',fmt(P.days[d]?.[2],2)+' h'],['场观',fmt(P.days[d]?.[1],1)],['直播流水',fmt(P.days[d]?.[0],0)],['模板命中',sup?'补源期不适用':r?r.hits+' / '+T[selected].fields.filter(f=>f.on).length+(r.alert?' · 异动':''):'—']])+(sup?'<p class=callout style="background:#fbf4e6;border-left:3px solid #d5a455;padding:8px 12px;color:#7c5314"><b>3-6h 补源口径</b>：当日「直播流水 / 场观 / 时长」来自源表补齐（时长近似为有效时长），其余 13 项指标待官方日表同步后才会显示，下方趋势断档和缺失项不代表主播停播。</p>':'')})()+
  '<section><div class=line><h2>图片对照</h2><div>右侧参考　<select id=ref>'+[d,...refs.filter(x=>x!==d)].map(x=>opt(x,display(x),x===d)).join('')+'</select></div></div><p class=callout>当天化妆 '+makeups(d).length+' 次　·　'+(t?esc(t.reason||'生效调试师 '+t.person+'，自 '+t.date+' 起'):'未找到已生效的调试')+'　·　按日关联，无法确认与具体开播时刻的先后。</p><div class=pair><div id=left></div><div id=right></div></div></section>'+
  '<section><div class=tools><label><input id=mark type=checkbox> ★ 加入我的收藏</label><label><input id=primary type=checkbox> 设为首选参考</label><button id=saveMark class=primary>保存标注</button><small id=feedback></small></div><textarea id=note maxlength=1000 placeholder="记录妆容、灯光或课程复盘意见"></textarea><small id=saved></small></section>'+
  '<section><div class=line><h2>日数据趋势</h2><select id=metric>'+fields()+'</select></div><div id=curve class=wide></div><div id=pre class=callout></div><div class=wide><table><thead><tr><th>指标</th><th>当天</th><th>前 7 次均值</th><th>变化</th><th>增长阈值</th><th>判断</th></tr></thead><tbody id=matrix></tbody></table></div></section><section><h2>当日才艺课程</h2><div id=classList></div></section>'
@@ -242,17 +442,423 @@ function detail(d){
  }
  $('metric').onchange=()=>{metric=+$('metric').value;trend()};trend();bind()
 }
+// ===== 全景复盘（模块 ①~⑥，纯前端渲染，数据来自 /data pano + 已加载 P） =====
+let svgSeq=0
+const PANO_COLORS=['#632c38','#4a6f92','#b8842c','#7c5a9e','#a85262','#5d7a85']
+const PERSON_COLORS=['#7c5a9e','#9e4a5a','#b8842c','#4a6f92','#4a8268','#a66a48','#6f8450','#8d6e63']
+const personColor=n=>{let h=0;const s=String(n||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return PERSON_COLORS[h%PERSON_COLORS.length]}
+const meanOf=a=>{const b=a.filter(v=>v!=null&&Number.isFinite(v));return b.length?b.reduce((s,v)=>s+v,0)/b.length:null}
+const medOf=a=>{const b=a.filter(v=>v!=null&&Number.isFinite(v)).sort((x,y)=>x-y);return b.length?(b.length%2?b[b.length>>1]:(b[(b.length>>1)-1]+b[b.length>>1])/2):null}
+function rankOfDesc(arr,v){if(v==null||!arr||!arr.length)return null;let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]>v)lo=m+1;else hi=m}return lo+1}
+const ratePct=v=>v==null?'—':(v*100).toFixed(1)+'%'
+const topPct=(rk,n)=>rk==null||!n?'—':'前 '+(rk/n*100).toFixed(1)+'%'
+const ppDiff=v=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(1)+'pp'
+const fmtShort=(v,i)=>v==null?'—':Math.abs(v)>=1e8?(v/1e8).toFixed(1)+'亿':Math.abs(v)>=1e4?(v/1e4).toFixed(Math.abs(v)>=1e5?0:1)+'万':v.toLocaleString('zh',{maximumFractionDigits:i===5?2:1})
+const chgHtml=(v,suffix='')=>v==null?'<span class="muted">—</span>':'<span class="'+(v>0?'up':v<0?'down':'')+'">'+pct(v)+suffix+'</span>'
+let panoPrefs=(()=>{try{const o=JSON.parse(localStorage.getItem('panoPrefs')||'null');if(o&&Array.isArray(o.metrics)&&o.metrics.length)return {metrics:o.metrics.slice(0,6),view:o.view==='grid'?'grid':'index'}}catch{}return null})()||{metrics:[0,1,6,5],view:'index'}
+let panoMakeAll=false
+const savePanoPrefs=()=>{try{localStorage.setItem('panoPrefs',JSON.stringify(panoPrefs))}catch{}}
+const PANO_CACHE=new Map()
+function panoTipEl(){let t=$('panoTip');if(!t){t=document.createElement('div');t.id='panoTip';t.className='pano-tip';document.body.appendChild(t)}return t}
+function posTip(e){const t=panoTipEl(),w=t.offsetWidth||220,h=t.offsetHeight||100;let x=e.clientX+15,y=e.clientY+15;if(x+w>window.innerWidth-8)x=e.clientX-w-15;if(y+h>window.innerHeight-8)y=Math.max(8,e.clientY-h-15);t.style.left=Math.max(6,x)+'px';t.style.top=Math.max(6,y)+'px'}
+function bindPanoCols(root,htmlFn,onDay){
+ root.querySelectorAll('.pano-col').forEach(el=>{
+  const i=+el.dataset.i;
+  el.addEventListener('mouseenter',e=>{const t=panoTipEl();t.innerHTML=htmlFn(i);t.style.display='block';posTip(e)});
+  el.addEventListener('mousemove',posTip);
+  el.addEventListener('mouseleave',()=>{panoTipEl().style.display='none'});
+  if(onDay)el.addEventListener('click',()=>{panoTipEl().style.display='none';onDay(i)});
+ })
+}
+function preSeriesOf(idx,preMap){
+ const map=new Map()
+ if(idx<=2)for(const [d,a] of Object.entries(preMap||{}))map.set(d,a[idx])
+ for(const [d,arr] of Object.entries(P.days))if(arr[idx]!=null)map.set(d,arr[idx])
+ return {map,keys:[...map.keys()].sort()}
+}
+function preValsOf(s,date,n=7){
+ const out=[];for(let i=s.keys.length-1;i>=0&&out.length<n;i--){const k=s.keys[i];if(k>=date)continue;const v=s.map.get(k);if(v!=null&&v>0)out.push(v)}
+ return out.reverse()
+}
+function lanesSVG(days,X,gap,laneTop,tuneByDay,makeByDay,lessonByDay,effTuneByDay,makeChgSet){
+ let s='',bottom=laneTop+3*34+34
+ for(let k=0;k<3;k++)s+='<rect x="0" y="'+(laneTop+k*34)+'" width="1180" height="33" rx="5" fill="'+(k%2===0?'#f5f9fb':'#ffffff')+'"/>'
+ s+='<line x1="0" y1="'+(laneTop-8)+'" x2="1180" y2="'+(laneTop-8)+'" stroke="#ebe5dc"/>'
+ s+='<text x="10" y="'+(laneTop+21)+'" font-size="12" font-weight="bold" fill="#342a27">调试</text><text x="10" y="'+(laneTop+55)+'" font-size="12" font-weight="bold" fill="#342a27">化妆</text><text x="10" y="'+(laneTop+89)+'" font-size="12" font-weight="bold" fill="#342a27">课程</text>'
+ days.forEach((d,i)=>{
+  const x=X(i),c0=laneTop+17,c1=laneTop+51,c2=laneTop+85
+  const ts=tuneByDay[d]||[],effT=effTuneByDay[d],isTChg=effT?effT.changed===true:ts.length>1
+  if(ts.length){
+   const w=Math.max(24,Math.min(gap-5,84)),px=x-w/2,fill=isTChg?'#f7efe0':'#eef1f5',st=isTChg?'#d9b77e':'#cfd8e2'
+   const who=ts[ts.length-1].person||'未填',lab=(isTChg?'★':'')+who.slice(0,w>58?4:2)
+   s+='<rect x="'+px+'" y="'+(c0-10.5)+'" width="'+w+'" height="21" rx="6" fill="'+fill+'" stroke="'+st+'"/><text x="'+x+'" y="'+(c0+4)+'" text-anchor="middle" font-size="10.5" fill="#3f5670">'+esc(lab)+'</text>'
+  }
+  const ms=makeByDay[d]||[]
+  if(ms.length){
+   const chg=makeChgSet.has(d),n=Math.min(ms.length,2)
+   if(chg)s+='<text x="'+x+'" y="'+(c1-5)+'" text-anchor="middle" font-size="10" fill="#8a5c14">★</text>'
+   for(let k=0;k<n;k++)s+='<circle cx="'+(x+(k-(n-1)/2)*11)+'" cy="'+(c1+(chg?4:0))+'" r="5.5" fill="'+personColor(ms[k].person)+'" stroke="white" stroke-width="1"/>'
+   if(ms.length>2)s+='<text x="'+(x+14)+'" y="'+(c1+7)+'" font-size="10" fill="#6d5088">+'+(ms.length-2)+'</text>'
+  }
+  const cs=lessonByDay[d]||[],nc=Math.min(cs.length,3)
+  cs.slice(0,3).forEach((l,k)=>{
+   const cx=x+(k-(nc-1)/2)*(gap>=42?20:13)
+   if(l.status==='已到课')s+='<circle cx="'+cx+'" cy="'+c2+'" r="4.5" fill="#4a8268"/>'
+   else if(l.status==='未确认到课')s+='<circle cx="'+cx+'" cy="'+c2+'" r="4.5" fill="white" stroke="#b8842c" stroke-width="1.6"/>'
+   else s+='<rect x="'+(cx-4)+'" y="'+(c2-4)+'" width="8" height="8" fill="#d5cbbf"/>'
+   if(cs.length===1&&gap>=44&&l.kind)s+='<text x="'+(cx+8)+'" y="'+(c2+3.5)+'" font-size="10" fill="#756860">'+esc(String(l.kind).slice(0,1))+'</text>'
+  })
+ })
+ s+='<line x1="0" y1="'+(laneTop+102)+'" x2="1180" y2="'+(laneTop+102)+'" stroke="#ebe5dc"/>'
+ const step=Math.max(1,Math.ceil(days.length/Math.floor(1080/52)))
+ days.forEach((d,i)=>{if(i%step===0)s+='<text x="'+X(i)+'" y="'+(laneTop+120)+'" text-anchor="middle" font-size="10.5" fill="#85786f">'+d.slice(5)+'</text>'})
+ return {s,bottom}
+}
+function eventLegendHTML(){
+ return '<div class="pano-legend"><span><b style="color:#4a6f92">蓝灰框</b> 调试（金底★=换调试师）</span><span><b style="color:#7c5a9e">彩点</b> 化妆师（同色同人，★=换化妆师）</span><span><b style="color:#4a8268">●</b> 已到课　<b style="color:#b8842c">○</b> 未确认到课　<b>■</b> 待核对（右侧单字为课程类型首字）</span><span class="muted">竖蓝灰线=换调试师日 · 悬停看详情 · 点击进当日复盘</span></div>'
+}
+
+function buildOverlayWithLanes(days,selMetrics,mktBase){
+ const W=1180,left=64,right=1156,plotW=right-left,gap=plotW/days.length,X=i=>left+(i+0.5)*gap
+ const yTop=20,yBot=248,yh=yBot-yTop,cid='pc'+(++svgSeq)
+ const sers=selMetrics.map((idx,k)=>{
+  const sFull=preSeriesOf(idx,PANO_PRE_REF)
+  const pre=preValsOf(sFull,days[0],7)
+  const inScope=days.map(d=>sFull.map.get(d)).filter(v=>v!=null&&v>0).slice(0,7)
+  const bv=pre.length>=7?pre:inScope,bm=meanOf(bv)
+  return {idx,color:PANO_COLORS[k%PANO_COLORS.length],base:bm,baseMode:pre.length>=7?'前7次正值':'月初正值均值',vals:days.map(d=>{const v=P.days[d]?.[idx];return v!=null?v:null}),ix:days.map(d=>{const v=P.days[d]?.[idx];return v!=null&&bm>0?v/bm*100:null})}
+ })
+ const mktVals=days.map(d=>{const i=PANO_MKT_REF.map[d];return i!=null?PANO_MKT_REF.rev[i]:null}),mktIx=mktVals.map(v=>v!=null&&mktBase>0?v/mktBase*100:null)
+ const cand=[100];sers.forEach(sr=>sr.ix.forEach(v=>{if(v!=null)cand.push(v)}))
+ const minV=Math.min(...cand),maxV=Math.max(...cand)
+ const yMin=Math.max(0,Math.floor(minV*.85/10)*10),yMax=Math.max(120,Math.ceil(maxV*1.06/10)*10)
+ const Y=v=>yBot-(v-yMin)/(yMax-yMin)*yh
+
+ // 事件映射
+ const tuneByDay={},makeByDay={},lessonByDay={}
+ for(const e of P.events){if(e.kind==='化妆')(makeByDay[e.date]||(makeByDay[e.date]=[])).push(e);else if(e.kind==='调试'&&e.reason!=='同日后续已替换')(tuneByDay[e.date]||(tuneByDay[e.date]=[])).push(e)}
+ for(const l of P.lessons)(lessonByDay[l.date]||(lessonByDay[l.date]=[])).push(l)
+ const tuneChgSet=new Set((PANO_DATA.effects.tune||[]).filter(r=>r.changed===true).map(r=>r.date))
+ const makeChgSet=new Set((PANO_DATA.effects.make||[]).filter(r=>r.changed===true).map(r=>r.date))
+
+ let g='<defs><clipPath id="'+cid+'"><rect x="'+left+'" y="'+yTop+'" width="'+plotW+'" height="'+yh+'"/></clipPath></defs>'
+ for(let j=0;j<=4;j++){
+  const v=yMin+(yMax-yMin)*j/4,y=Y(v)
+  g+='<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="'+(Math.abs(v-100)<1e-6?'#9fb0bd':'#efe9e1')+'" stroke-width="'+(Math.abs(v-100)<1e-6?1.6:1)+'" '+(Math.abs(v-100)<1e-6?'stroke-dasharray="5 4"':'')+'/><text x="'+(left-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#85786f">'+Math.round(v)+'</text>'
+ }
+ days.forEach((d,i)=>{if(tuneChgSet.has(d))g+='<line x1="'+X(i)+'" y1="'+yTop+'" x2="'+X(i)+'" y2="'+(lanesTopBottom())+'" stroke="rgba(47,111,208,.22)" stroke-width="1.4" stroke-dasharray="3 3"/>'})
+ function lanesTopBottom(){return 272+102}
+ g+='<g clip-path="url(#'+cid+')">'
+ // 大盘虚线
+ let mp='',mc=false
+ mktIx.forEach((v,i)=>{if(v==null){mc=false;return}mp+=(mc?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);mc=true})
+ g+='<path d="'+mp+'" fill="none" stroke="#85786f" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/>'
+ sers.forEach(sr=>{
+  let p='',c=false
+  sr.ix.forEach((v,i)=>{if(v==null){c=false;return}p+=(c?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);c=true})
+  g+='<path d="'+p+'" fill="none" stroke="'+sr.color+'" stroke-width="2.6" stroke-linejoin="round"/>'
+  sr.ix.forEach((v,i)=>{if(v!=null)g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="'+sr.color+'" stroke="white" stroke-width="1.2"/>'})
+ })
+ g+='</g>'
+ // 大盘超轴截断标记
+ mktIx.forEach((v,i)=>{if(v!=null&&v>yMax)g+='<polygon points="'+(X(i)-5)+','+(yTop+9)+' '+(X(i)+5)+','+(yTop+9)+' '+X(i)+','+(yTop+1)+'" fill="#85786f"/>'})
+ const lanes=lanesSVG(days,X,gap,272,tuneByDay,makeByDay,lessonByDay,{},makeChgSet)
+ g+=lanes.s
+ const H=lanes.bottom+8
+ days.forEach((d,i)=>{g+='<rect class="pano-col" data-i="'+i+'" x="'+(left+i*gap)+'" y="'+yTop+'" width="'+gap+'" height="'+(lanes.bottom-30-yTop)+'" fill="transparent" style="cursor:pointer"/>'})
+ return {svg:'<svg viewBox="0 0 '+W+' '+H+'" style="min-width:760px">'+g+'</svg>',sers,mktIx,mktVals}
+}
+// 全局只读引用，避免多层参数透传
+let PANO_PRE_REF={},PANO_MKT_REF={map:{},rev:[]},PANO_DATA=null
+
+function buildGridCard(days,idx,color){
+ const cid='pg'+(++svgSeq),W=380,ml=44,mr=370,mt=12,mb=124,pw=mr-ml,ph=mb-mt,gap=pw/days.length,X=i=>ml+(i+0.5)*gap
+ const sFull=preSeriesOf(idx,PANO_PRE_REF)
+ const base=days.map(d=>{const a=preValsOf(sFull,d,7);return a.length===7?meanOf(a):null})
+ const vals=days.map(d=>{const v=P.days[d]?.[idx];return v!=null?v:null})
+ let mx=0;vals.forEach(v=>{if(v!=null)mx=Math.max(mx,v)});base.forEach(v=>{if(v!=null)mx=Math.max(mx,v)})
+ const top=mx>0?mx*1.12:1,Y=v=>mb-v/top*ph
+ let g='<defs><clipPath id="'+cid+'"><rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs>'
+ for(let j=0;j<=2;j++){const v=top*j/2,y=Y(v);g+='<line x1="'+ml+'" y1="'+y+'" x2="'+mr+'" y2="'+y+'" stroke="#efeae3"/><text x="'+(ml-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="9.5" fill="#93867e">'+fmtShort(v,idx)+'</text>'}
+ // 事件刻度
+ const tuneChgSet=new Set((PANO_DATA.effects.tune||[]).filter(r=>r.changed===true).map(r=>r.date)),makeChgSet=new Set((PANO_DATA.effects.make||[]).filter(r=>r.changed===true).map(r=>r.date))
+ const mkSet=new Set(P.events.filter(e=>e.kind==='化妆').map(e=>e.date)),lsSet=new Set(P.lessons.filter(l=>l.status==='已到课').map(l=>l.date))
+ days.forEach((d,i)=>{
+  const x=X(i)
+  if(tuneChgSet.has(d))g+='<circle cx="'+x+'" cy="127" r="2.8" fill="#b8842c"/>'
+  if(P.events.some(e=>e.kind==='调试'&&e.date===d&&e.reason!=='同日后续已替换'))g+='<line x1="'+x+'" y1="131" x2="'+x+'" y2="145" stroke="#4a6f92" stroke-width="'+(tuneChgSet.has(d)?2.4:1.4)+'"/>'
+  if(mkSet.has(d))g+='<circle cx="'+x+'" cy="153" r="'+(makeChgSet.has(d)?3.3:2.1)+'" fill="'+(makeChgSet.has(d)?'#9e4a5a':'#d5a3ab')+'"/>'
+  if(lsSet.has(d))g+='<circle cx="'+x+'" cy="163" r="2.5" fill="#4a8268"/>'
+ })
+ g+='<g clip-path="url(#'+cid+')">'
+ let bp='',bc=false
+ base.forEach((v,i)=>{if(v==null){bc=false;return}bp+=(bc?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);bc=true})
+ g+='<path d="'+bp+'" fill="none" stroke="#a3988e" stroke-width="1.6" stroke-dasharray="4 4"/>'
+ let vp='',vc=false
+ vals.forEach((v,i)=>{if(v==null){vc=false;return}vp+=(vc?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);vc=true})
+ g+='<path d="'+vp+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round"/>'
+ vals.forEach((v,i)=>{if(v!=null)g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="2.5" fill="'+color+'"/>'})
+ g+='</g>'
+ const step=Math.max(1,Math.ceil(days.length/6))
+ days.forEach((d,i)=>{if(i%step===0||i===days.length-1)g+='<text x="'+X(i)+'" y="185" text-anchor="middle" font-size="9.5" fill="#93867e">'+d.slice(8)+'日</text>'})
+ days.forEach((d,i)=>{g+='<rect class="pano-col" data-i="'+i+'" x="'+(ml+i*gap)+'" y="'+mt+'" width="'+gap+'" height="176" fill="transparent" style="cursor:pointer"/>'})
+ // 最近一个可比日相对基线变化
+ let lastD=null;for(let i=vals.length-1;i>=0;i--){if(vals[i]!=null&&base[i]!=null&&base[i]>0){lastD={d:days[i],delta:vals[i]/base[i]-1};break}}
+ const sub=lastD?'<span class="'+(lastD.delta>0?'up':'down')+'">'+pct(lastD.delta)+'</span><small>（'+lastD.d.slice(8)+'日较基线）</small>':'<small class="muted">基线积累中</small>'
+ return '<div class="mini-chart"><h3><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+color+';margin-right:6px"></i>'+esc(hub.metrics[idx])+'</span><span style="font-weight:400;font-size:12px">'+sub+'</span></h3><div class="mini-wrap" data-m="'+idx+'"><svg viewBox="0 0 '+W+' 192" style="min-width:260px">'+g+'</svg></div></div>'
+}
+
+function effectStatusCell(r,isMake){
+ if(r.status==='观察中')return badge('观察中 '+r.postObsDays+'/'+r.winDays+'天','gray')+'<br><small>已开播 '+r.postN+' 天</small>'
+ if(r.status==='基线不足')return badge('基线 '+r.preN+'/7 次','gold')+'<br><small>前基线不足 7 次</small>'
+ if(r.status==='开播不足')return badge('后窗开播仅 '+r.postN+' 天','gold')+'<br><small>均值波动大，慎比</small>'
+ let extra=''
+ if(r.overlap>0)extra='<br>'+badge(isMake?'后3日重叠 '+r.overlap+' 次':'后7日又调试 '+r.overlap+' 次','gold')
+ return badge('可比','')+extra
+}
+function effectRowsTable(rows,isMake,limit){
+ const list=limit?rows.slice(0,limit):rows
+ if(!list.length)return '<p class="callout">当前筛选下暂无记录。</p>'
+ return '<div class=wide><table><thead><tr><th>日期</th><th>'+(isMake?'化妆师':'调试师')+' · 较上次</th><th>窗口与基线</th><th>前7次均值 → 后窗均值</th><th>原始变化</th><th>份额变化<br><small>剔除公司大盘</small></th><th>同期未'+(isMake?'化妆':'调试')+'对照</th><th>相对对照差</th></tr></thead><tbody>'+
+ list.map(r=>{
+  const who=esc(r.person||'未填'),prevWho=r.prevPerson?esc(r.prevPerson):''
+  const chgCell=r.changed===true?badge('换人 ★','gold')+'<br><small>'+prevWho+' → '+who+'</small>':r.changed===false?badge(isMake?'同化妆师':'同师复调','blue')+'<br><small>'+who+'</small>':badge('首次记录','gray')+'<br><small>'+who+'</small>'
+  const preTxt=r.preMean!=null?fmt(r.preMean,0):'—',postTxt=r.postMean!=null?fmt(r.postMean,0):'—'
+  let shareTxt=r.shareChg!=null?chgHtml(r.shareChg):(!r.shareComparable&&r.preOfficial===false?'<small class="muted">跨月基线不算份额</small>':'<span class="muted">—</span>')
+  const ctrl=r.control?'<small>份额 </small>'+(r.control.shareMed!=null?chgHtml(r.control.shareMed):'<span class="muted">—</span>')+'<br><small>原始 '+pct(r.control.rawMed)+' · n='+r.control.n+'</small>':'<span class="muted">窗口未满</span>'
+  const diff=r.benchEligible?(r.shareChg!=null&&r.control?.shareMed!=null?r.shareChg-r.control.shareMed:(r.rawChg!=null&&r.control?.rawMed!=null?r.rawChg-r.control.rawMed:null)):null
+  const diffCell=diff!=null?'<span class="'+(diff>0?'up':'down')+'">'+ppDiff(diff)+'</span><br><small class="muted">百分点差</small>':'<span class="muted">—</span>'
+  return '<tr class=pick data-day="'+r.date+'"><td><b>'+r.date.slice(5)+'</b><br><small class="muted">'+r.date+'</small></td><td>'+chgCell+'</td><td>'+effectStatusCell(r,isMake)+'</td><td><b>'+preTxt+'</b> → <b>'+postTxt+'</b><br><small class="muted">后窗开播 '+r.postN+' 天 · 已观察 '+r.postObsDays+'/'+r.winDays+' 天</small></td><td>'+(r.rawChg!=null?chgHtml(r.rawChg):'<span class="muted">—</span>')+'</td><td>'+shareTxt+'</td><td>'+ctrl+'</td><td>'+diffCell+'</td></tr>'
+ }).join('')+'</tbody></table></div>'
+}
+
+function renderPanoramaBody(data,m,scopeDays,keepScroll){
+ const sy=window.scrollY
+ const mStart=m+'-01',cut=m==='2026-12'?data.end:data.rank.scopeEnd
+ PANO_DATA=data
+ PANO_PRE_REF=data.pre
+ PANO_MKT_REF={map:Object.fromEntries(data.mkt.dates.map((d,i)=>[d,i])),rev:data.mkt.rev}
+ const rk=data.rank,rkN=rk.revSorted.length
+ const liveCount=scopeDays.filter(d=>live(d)).length
+ let sumRev=0,sumView=0,sumDur=0;const acus=[]
+ for(const d of scopeDays){const a=P.days[d];if(!a)continue;sumRev+=a[0]||0;sumView+=a[1]||0;sumDur+=a[2]||0;if((a[2]||0)>0&&a[6]!=null)acus.push(a[6])}
+ const avgAcu=acus.length?meanOf(acus):null,avgDur=liveCount?sumDur/liveCount:0
+ const revRank=sumRev>0?rankOfDesc(rk.revSorted,sumRev):null,viewRank=sumView>0?rankOfDesc(rk.viewSorted,sumView):null,acuRank=avgAcu!=null?rankOfDesc(rk.acuSorted,avgAcu):null
+ const durBeatPct=avgDur>0&&rk.durSorted.length?rk.durSorted.filter(v=>v<=avgDur).length/rk.durSorted.length*100:null
+ const lastLive=scopeDays.filter(d=>live(d)).at(-1)
+ const lastRev=lastLive!=null?P.days[lastLive][0]:null,lastArr=rk.dayRev[lastLive]||[],lastRank=lastRev!=null?rankOfDesc(lastArr,lastRev):null
+ const lastAllArr=(rk.dayRevAll&&lastLive!=null)?(rk.dayRevAll[lastLive]||[]):[],lastAllRank=lastRev!=null&&lastAllArr.length?rankOfDesc(lastAllArr,lastRev):null
+ // 11 月同期对比
+ const novR=data.novSame?.rev,novCmp=novR!=null&&novR>0?sumRev/novR-1:null
+
+ // 近 7 个开播日 vs 前 7 个开播日
+ const liveDatesAll=Object.keys(P.days).filter(d=>live(d)&&P.days[d][0]!=null&&d<=scopeDays.at(-1)).sort()
+ const last7=liveDatesAll.slice(-7),prev7=liveDatesAll.slice(-14,-7)
+ const last7M=meanOf(last7.map(d=>P.days[d][0])),prev7M=meanOf(prev7.map(d=>P.days[d][0]))
+ const recentChg=last7.length===7&&prev7.length===7&&prev7M>0?last7M/prev7M-1:null
+ // 大盘同期日均（近 7 个开播日的公司日流水均值 vs 前 7 个开播日公司日流水均值）
+ const mktMap=PANO_MKT_REF.map
+ const mktAvg=ds=>meanOf(ds.map(d=>data.mkt.rev[mktMap[d]]).filter(v=>v!=null))
+ const mktRecentChg=last7.length===7&&prev7.length===7?(()=>{const a=mktAvg(last7),b=mktAvg(prev7);return a!=null&&b>0?a/b-1:null})():null
+
+ // 课程与勤勉统计
+ const L=P.lessons.filter(x=>x.date>=scopeDays[0]&&x.date<=scopeDays.at(-1))
+ const att=L.filter(x=>x.status==='已到课'),un=L.filter(x=>x.status==='未确认到课'),pend=L.filter(x=>x.status==='待核对')
+ const confirmRate=(att.length+un.length)>0?att.length/(att.length+un.length):null
+ const kindMap={};for(const x of att){const k=x.kind||'未分类';kindMap[k]=(kindMap[k]||0)+1}
+ const kinds=Object.entries(kindMap).sort((a,b)=>b[1]-a[1])
+ const topKind=kinds[0],skew=topKind&&att.length>=4&&topKind[1]/att.length>=0.7
+ // 最长断播与当前连续未开播
+ let maxGap=0,run=0;for(const d of scopeDays){if(live(d))run=0;else{run++;if(run>maxGap)maxGap=run}}
+ let curGap=0;for(let i=scopeDays.length-1;i>=0;i--){if(live(scopeDays[i]))break;curGap++}
+ const durBeatTxt=durBeatPct!=null?durBeatPct.toFixed(1)+'%':'—'
+
+ // 模块 ④ 基准卡与主播可比事件小结
+ const B=data.bench
+ const bCard=(title,g,extra='')=>'<div><small>'+esc(title)+'</small><strong class="'+(g.shareMed!=null&&g.shareMed<0?'down':'up')+'">'+(g.shareMed!=null?pct(g.shareMed):'—')+'</strong><small>份额变化中位 · 提升占比 '+(g.shareUpPct!=null?(g.shareUpPct*100).toFixed(0)+'%':'—')+'</small><small style="display:block">原始中位 '+pct(g.rawMed)+' · 可比 '+g.n+'/'+g.nTotal+' 例</small>'+(extra?'<small style="color:#9c9088">'+extra+'</small>':'')+'</div>'
+ const myTuneChg=data.effects.tune.filter(r=>r.changed===true),myTuneOk=myTuneChg.filter(r=>r.benchEligible),myTuneRawMed=medOf(myTuneOk.map(r=>r.rawChg))
+ const myMakeChg=data.effects.make.filter(r=>r.changed===true),myMakeClean=myMakeChg.filter(r=>r.overlap===0).length
+ const tuneDates=new Set(P.events.filter(e=>e.kind==='调试').map(e=>e.date))
+
+ // 事实小结（⑥）
+ const facts=[
+  {t:'公司定位',cls:'',target:'panoSec1',h:sumRev>0?'本月累计流水 '+fmt(sumRev,0)+'，在 '+rkN+' 名已收录月有流水主播中排第 <b>'+revRank+'</b>（'+topPct(revRank,rkN)+'）；最近开播日（'+lastLive+'）单日流水：'+(lastAllRank?('全公司编号开播第 <b>'+lastAllRank+'</b> 名（共 '+lastAllArr.length+' 人）｜服务档案内第 <b>'+(lastRank||'—')+'</b> 名（共 '+lastArr.length+' 人）'):('服务档案内第 <b>'+(lastRank||'—')+'</b> 名（共 '+lastArr.length+' 人）'))+'。':'本月累计流水为 0，未进入有流水排名榜。'},
+  {t:'近期走势与大盘',cls:(recentChg!=null&&recentChg<0?'warn':''),target:'panoSec2',h:recentChg!=null?'近 7 个开播日流水均值（'+fmt(last7M,0)+'）较之前 7 个开播日 <b>'+pct(recentChg)+'</b>；同期公司大盘日均变化 <b>'+pct(mktRecentChg)+'</b>。':'近期可比开播日不足 7+7 天，暂不硬算短期增幅。'},
+  {t:'换人与服务效果',cls:myTuneOk.length&&myTuneRawMed!=null&&myTuneRawMed<0?'warn':'',target:'panoSec4',h:'期内完成调试 '+tuneDates.size+' 天（换调试师 '+myTuneChg.length+' 次）；本人可比换调试 '+myTuneOk.length+' 例原始变化中位 <b>'+pct(myTuneRawMed)+'</b>（全公司换师份额中位 '+pct(B.tuneChanged.shareMed)+' vs 未换 '+pct(B.tuneSame.shareMed)+'）。化妆 '+data.effects.make.length+' 天中换师 '+myMakeChg.length+' 次、后3日无重叠仅 '+myMakeClean+' 次。'},
+  {t:'开播与课程',cls:skew?'warn':'',target:'panoSec5',h:'本月已过 '+scopeDays.length+' 天开播 <b>'+liveCount+' 天</b>（'+Math.round(liveCount/scopeDays.length*100)+'%），场均开播 '+avgDur.toFixed(2)+' 小时（超过 '+durBeatTxt+' 开播主播），最长断播 '+maxGap+' 天。已到课 '+att.length+' 节（确认到课率 '+ratePct(confirmRate)+' vs 公司 '+ratePct(B.lessonCoRate)+'）'+(skew?'；<b>课程集中：'+esc(topKind[0])+'占 '+Math.round(topKind[1]/att.length*100)+'%</b>':'')+'。'}
+ ]
+
+ // 课程周节数 mini bars
+ const wk=[];for(let i=0;i<scopeDays.length;i+=7){const sub=scopeDays.slice(i,i+7);wk.push({lab:sub[0].slice(5)+'~'+sub.at(-1).slice(5),n:att.filter(x=>sub.includes(x.date)).length})}
+ const wkMax=Math.max(1,...wk.map(x=>x.n))
+ const att7=L.filter(x=>x.status==='已到课'&&x.date>day(scopeDays.at(-1),-7)).length,attPrev7=L.filter(x=>x.status==='已到课'&&x.date<=day(scopeDays.at(-1),-7)&&x.date>day(scopeDays.at(-1),-14)).length
+
+ const mkMode=panoPrefs.view
+ const selMetrics=panoPrefs.metrics.filter(i=>i>=0&&i<hub.metrics.length)
+ const monthsAvail=[...new Set(Object.keys(P.days).map(d=>d.slice(0,7)))].sort()
+ const mi=monthsAvail.indexOf(m)
+ const makeList=panoMakeAll?data.effects.make:data.effects.make.filter(r=>r.changed===true)
+
+ let html=''
+ // 顶部控制条
+ html+='<section id="panoTop"><div class="line"><div><h2>全景复盘</h2><small class="muted">数据截至 '+data.end+' · 点击摘要可跳转对应模块</small></div><div class="tools" style="margin:0"><small>复盘月份</small><button id="panoPrev" '+((mi<=0)?'disabled':'')+'>‹</button><input type="month" id="panoMo" value="'+m+'" min="'+(monthsAvail[0]||m)+'" max="'+(monthsAvail.at(-1)||m)+'"><button id="panoNext" '+((mi<0||mi>=monthsAvail.length-1)?'disabled':'')+'>›</button></div></div><div class="pano-facts">'+facts.map(f=>'<div class="pano-fact '+f.cls+'" data-target="'+f.target+'"><span class="ft">'+esc(f.t)+'</span>'+f.h+'</div>').join('')+'</div></section>'
+
+ // ① 排名卡
+ html+='<section id="panoSec1"><div class="line"><h2>战绩排名</h2><small class="muted">排名范围：本月有流水主播 '+rkN+' 人 · ACU 按开播日均值</small></div><div class=cards>'+
+  '<div><small>月累计直播流水（1–'+Number(scopeDays.at(-1).slice(8))+'日）</small><strong>'+fmt(sumRev,0)+'</strong><small class="rank-line">第 <b>'+(revRank||'—')+' / '+rkN+'</b> · '+topPct(revRank,rkN)+(novCmp!=null?'<br>较 11 月同期累计 '+chgHtml(novCmp):'')+'</small></div>'+
+  '<div><small>月累计场观</small><strong>'+fmt(sumView,0)+'</strong><small class="rank-line">第 <b>'+(viewRank||'—')+' / '+rk.viewSorted.length+'</b> · '+topPct(viewRank,rk.viewSorted.length)+'</small></div>'+
+  '<div><small>平均同时在线 ACU</small><strong>'+(avgAcu!=null?fmt(avgAcu,6):'—')+'<i class="u">人</i></strong><small class="rank-line">'+(acuRank?('第 <b>'+acuRank+' / '+rk.acuSorted.length+'</b> · '+topPct(acuRank,rk.acuSorted.length)):'无可比 ACU')+'</small></div>'+
+  '<div><small>最近开播日 '+(lastLive||'—')+' 单日流水</small><strong>'+(lastRev!=null?fmt(lastRev,0):'—')+'</strong><small class="rank-line">'+(lastAllRank?('全公司开播第 <b>'+lastAllRank+' / '+lastAllArr.length+'</b><br>服务档案内第 '+lastRank+' / '+lastArr.length):(lastRank?('服务档案内第 <b>'+lastRank+' / '+lastArr.length+'</b> · '+topPct(lastRank,lastArr.length)):'—'))+'</small></div>'+
+  '</div><div class="rank-strip"><div class="line"><small><b>每日单日流水公司排名走势</b>（纵轴已反转：越靠上名次越前，仅画开播日）</small><small><span id="rankAvgTip" style="color:#8c621e;font-weight:700;margin-right:12px"></span>点击点位进入当日复盘</small></div><div id="rankSparkBox"></div></div></section>'
+
+ // ②③ 多指标 + 事件泳道
+ html+='<section id="panoSec2"><div class="line"><h2>多指标与事件对照</h2><div class="seg"><button id="pvIndex" class="'+(mkMode==='index'?'active':'')+'">指数化叠加</button><button id="pvGrid" class="'+(mkMode==='grid'?'active':'')+'">宫格小图（'+selMetrics.length+'）</button></div></div>'+
+  '<div class="chips">'+hub.metrics.map((mn,i)=>{const on=selMetrics.includes(i),col=on?PANO_COLORS[selMetrics.indexOf(i)%PANO_COLORS.length]:'';return '<span class="chip-check pano-chip'+(on?' on':'')+'" data-m="'+i+'">'+(on?'<i style="background:'+col+'"></i>':'')+esc(mn)+'</span>'}).join('')+'</div>'+
+  '<p class="muted" style="margin:0 0 8px">各指标除以自身窗口基线 × 100（虚线为基线 100），最多选 6 项；叠加图绘前 4 项，宫格图显示全部所选。</p>'+
+  (mkMode==='index'?'<div class="pano-legend" id="ovLegend"></div><div class="wide" id="ovPlot"></div>'+eventLegendHTML():'<div class="pano-legend"><span><i style="display:inline-block;width:18px;border-top:2.5px solid #632c38;vertical-align:middle;margin-right:4px"></i>实际值</span><span><i style="display:inline-block;width:18px;border-top:2px dashed #a3988e;vertical-align:middle;margin-right:4px"></i>每日前 7 次正值基线（12 月 1–7 日无足够基线时断线；指标含流水/场观/时长时自动衔接 11 月）</span><span>底部刻度：蓝灰线=调试（粗/金点=换师） · 粉点=化妆（深大点=换师） · 绿点=已到课</span></div><div class="pano-grid" id="panoGridBox"></div><div class="rank-strip" style="margin-top:12px"><small><b>事件泳道</b>（共享日期轴）</small><div class="wide" id="gridLanes"></div></div>')+
+  '</section>'
+
+ // ④ 换人效果卡
+ const tuneRows=data.effects.tune
+ html+='<section id="panoSec4"><div class="line"><h2>服务与换人效果</h2><small class="muted">事件后均值与前 7 次基线对照，仅作同期参考</small></div>'+
+  '<div class=cards>'+bCard('全公司 · 换调试师后 7 日份额',B.tuneChanged)+bCard('全公司 · 未换调试（同师复调）份额',B.tuneSame)+bCard('全公司 · 换新化妆师后 3 日份额',B.makeChanged)+bCard('全公司 · 未换化妆师后 3 日份额',B.makeSame)+'</div>'+
+  '<details class="caliber"><summary>基线与样本口径说明</summary><div class="caliber-body">前基线 = 事件前 7 次正值流水均值（12 月初用本地源表补了 '+B.preHostCount+' 名正常编号主播的 11 月数据，重叠期已校验）；份额 = 主播流水 ÷ 公司日总流水，份额基线只用 12 月官方同源日期（跨 11 月基线不混算份额）；「观察中 / 基线不足 / 后窗开播不足」不参与比较。全公司「换新化妆师且后 3 日无重叠」份额中位 '+pct(B.makeChangedClean.shareMed)+'（可比 '+B.makeChangedClean.n+'/'+B.makeChangedClean.nTotal+' 例，样本偏小且存在选择偏差，仅作线索）。</div></details>'+
+
+  '<h3 style="margin:12px 0 4px;font-size:15px">调试事件（'+tuneRows.length+' 次，后 7 日均值 vs 前 7 次基线）</h3>'+effectRowsTable(tuneRows,false,0)+
+  '<div class="line" style="margin-top:16px"><h3 style="margin:0;font-size:15px">化妆事件（换新化妆师对比后 3 日）</h3><div><button id="mkOnlyChg" class="'+(!panoMakeAll?'active':'')+'">只看换化妆师（'+myMakeChg.length+'）</button><button id="mkAll" class="'+(panoMakeAll?'active':'')+'">全部化妆（'+data.effects.make.length+'）</button></div></div>'+effectRowsTable(makeList,true,panoMakeAll?60:0)+(panoMakeAll&&makeList.length>60?'<p class="muted pad">仅显示最近 60 条，可切「只看换化妆师」聚焦。</p>':'')+
+  '</section>'
+
+ // ⑤ 勤勉度
+ html+='<section id="panoSec5"><div class="line"><h2>勤勉度与课程</h2><small class="muted">统计区间 '+scopeDays[0]+' ～ '+scopeDays.at(-1)+'</small></div><div class=pair>'+
+  '<div class="pano-dil"><h3 style="margin:0 0 12px">开播情况</h3><div class=cards style="grid-template-columns:1fr 1fr;gap:18px;margin:0"><div style="padding:0;margin:0"><small>开播天数 / 已过天数</small><strong style="font-size:20px">'+liveCount+' / '+scopeDays.length+' 天</strong><small>开播率 '+Math.round(liveCount/scopeDays.length*100)+'%</small></div><div style="padding:0;margin:0"><small>最长连续断播</small><strong style="font-size:20px">'+maxGap+' 天</strong><small>当前连续未开播 '+curGap+' 天</small></div><div style="padding:0;margin:0;grid-column:span 2"><small>场均有效开播时长（公司分位）</small><strong style="font-size:20px">'+avgDur.toFixed(2)+' 小时</strong><small>超过全公司 '+durBeatTxt+' 的开播主播（样本 '+rk.durSorted.length+' 人）</small></div></div></div>'+
+  '<div class="pano-dil"><h3 style="margin:0 0 12px">课程情况</h3>'+
+  '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px"><div><strong style="font-size:20px;color:#26211e">'+att.length+'</strong> <small>已到课（节）</small></div><div><strong style="font-size:20px;color:#26211e">'+un.length+'</strong> <small>未确认到课</small></div><div><strong style="font-size:21px;color:#93867e">'+pend.length+'</strong> <small>待核对（不计分母）</small></div></div>'+
+  '<p style="font-size:13px">确认到课率：<b>'+ratePct(confirmRate)+'</b>　<span class="muted">公司整体 '+ratePct(B.lessonCoRate)+'</span></p>'+
+  '<p style="font-size:13px;margin-top:6px">近 7 天已到课 <b>'+att7+'</b> 节 / 前 7 天已到课 <b>'+attPrev7+'</b> 节'+(att7>attPrev7?' <span class="up">（近周频次上升）</span>':att7<attPrev7?' <span class="down">（近周频次回落）</span>':' <span class="muted">（持平）</span>')+'</p>'+
+  '<div style="margin-top:10px">'+(kinds.length?kinds.map(([k,n])=>'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px"><span style="width:56px">'+esc(k)+'</span><div class="pano-bar"><i style="width:'+(n/att.length*100)+'%"></i></div><b style="width:96px;white-space:nowrap;text-align:right">'+n+' 节 · '+Math.round(n/att.length*100)+'%</b></div>').join(''):'<p class="muted">本月暂无已到课记录</p>')+'</div>'+
+  (skew?'<p style="margin-top:6px">'+badge('类型集中：'+topKind[0]+'占 '+Math.round(topKind[1]/att.length*100)+'%','gold')+'</p>':'')+
+  '<div class="bars-inline">'+wk.map(w=>'<div><b style="height:'+Math.max(w.n?4:0,w.n/wkMax*34)+'px"></b><span>'+w.n+'</span><small style="font-size:9px">'+w.lab+'</small></div>').join('')+'</div><small class="muted">每 7 天一段的已到课节数</small></div>'+
+  '</div></section>'
+ html+='<p class="muted pad" style="font-size:12px">统计红线提醒：换人效果存在选择偏差（主播常在数据下滑后换调试，存在均值回归），请优先看「份额变化」与「相对同期对照差」而非单看原始涨幅。照片与详细矩阵仍可点击任意日期进入「单日直播复盘」查看。</p>'
+
+ $('main').innerHTML=html
+ if(keepScroll)window.scrollTo(0,sy)
+
+ // 顶部月份与事实卡跳转
+ $('panoPrev').onclick=()=>{if(mi>0)go('pano',monthsAvail[mi-1])}
+ $('panoNext').onclick=()=>{if(mi>=0&&mi<monthsAvail.length-1)go('pano',monthsAvail[mi+1])}
+ $('panoMo').onchange=()=>{if($('panoMo').value&&monthsAvail.includes($('panoMo').value))go('pano',$('panoMo').value)}
+ document.querySelectorAll('.pano-fact').forEach(el=>el.onclick=()=>{const t=$(el.dataset.target);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})
+
+ // 多指标 chips 与视图切换
+ $('pvIndex').onclick=()=>{panoPrefs.view='index';savePanoPrefs();renderPanoramaBody(data,m,scopeDays,true)}
+ $('pvGrid').onclick=()=>{panoPrefs.view='grid';savePanoPrefs();renderPanoramaBody(data,m,scopeDays,true)}
+ document.querySelectorAll('.pano-chip').forEach(el=>el.onclick=()=>{
+  const idx=+el.dataset.m,cur=panoPrefs.metrics.slice(),pos=cur.indexOf(idx)
+  if(pos>=0){if(cur.length<=1){return}cur.splice(pos,1)}
+  else{if(cur.length>=6)cur.shift();cur.push(idx)}
+  panoPrefs.metrics=cur;savePanoPrefs();renderPanoramaBody(data,m,scopeDays,true)
+ })
+
+ // 排名 sparkline
+ {
+  const box=$('rankSparkBox');if(!box){}
+  else{
+  const W=1235,H=104,ml=58,mr=1150,mt=10,mb=74,pw=mr-ml,gap=pw/daysLen(scopeDays),X=i=>ml+(i+0.5)*gap
+  function daysLen(a){return a.length||1}
+  const maxN=Math.max(10,...scopeDays.map(d=>(rk.dayRev[d]||[]).length))
+  const Y=r=>mt+(r-1)/Math.max(1,maxN-1)*(mb-mt)
+  const validR=scopeDays.map((d,i)=>{if(!live(d)||P.days[d][0]==null)return null;return rankOfDesc(rk.dayRev[d]||[],P.days[d][0])}).filter(v=>v!=null)
+  const avgR=validR.length?validR.reduce((a,b)=>a+b,0)/validR.length:null
+  if($('rankAvgTip'))$('rankAvgTip').textContent=avgR!=null?('┄ 平均排名：第 '+avgR.toFixed(1)+' 名'):''
+  let s='<line x1="'+ml+'" y1="'+mt+'" x2="'+mr+'" y2="'+mt+'" stroke="#e3ecf1"/><line x1="'+ml+'" y1="'+mb+'" x2="'+mr+'" y2="'+mb+'" stroke="#e3ecf1"/><text x="'+(ml-6)+'" y="'+(mt+4)+'" text-anchor="end" font-size="10" fill="#85786f">第1名</text><text x="'+(ml-6)+'" y="'+(mb+4)+'" text-anchor="end" font-size="10" fill="#85786f">第'+maxN+'名</text>'
+  let p='',c=false,pts=[]
+  scopeDays.forEach((d,i)=>{
+   if(!live(d)||P.days[d][0]==null){c=false;pts[i]=null;return}
+   const r=rankOfDesc(rk.dayRev[d]||[],P.days[d][0]);pts[i]=r
+   if(r!=null){p+=(c?'L':'M')+X(i).toFixed(1)+' '+Y(r).toFixed(1);c=true}
+  })
+  s+='<path d="'+p+'" fill="none" stroke="#4a6f92" stroke-width="2.2"/>'
+  if(avgR!=null)s+='<line x1="'+ml+'" y1="'+Y(avgR).toFixed(1)+'" x2="'+mr+'" y2="'+Y(avgR).toFixed(1)+'" stroke="#b8842c" stroke-width="1.8" stroke-dasharray="6 4"/><text x="'+(mr+8)+'" y="'+(Y(avgR)+4).toFixed(1)+'" font-size="11" fill="#8c621e">均值 '+avgR.toFixed(0)+'名</text>' 
+  pts.forEach((r,i)=>{if(r!=null)s+='<circle cx="'+X(i)+'" cy="'+Y(r)+'" r="3" fill="#4a6f92"/>'})
+  scopeDays.forEach((d,i)=>{if(i%4===0||i===scopeDays.length-1)s+='<text x="'+X(i)+'" y="94" text-anchor="middle" font-size="10" fill="#93867e">'+d.slice(8)+'日</text>'})
+  scopeDays.forEach((d,i)=>{s+='<rect class="pano-col" data-i="'+i+'" x="'+(ml+i*gap)+'" y="'+mt+'" width="'+gap+'" height="'+(mb-mt+10)+'" fill="transparent" style="cursor:pointer"/>'})
+  box.innerHTML='<div class="wide"><svg viewBox="0 0 '+W+' '+H+'" style="min-width:680px">'+s+'</svg></div>'
+  bindPanoCols(box,i=>{const d=scopeDays[i],r=pts[i];return esc(d)+'\n单日流水：'+fmt(P.days[d]?.[0],0)+'\n公司开播排名：'+(r?('第 '+r+' / '+(rk.dayRev[d]||[]).length)+(avgR!=null?('（开播日均值第 '+avgR.toFixed(1)+' 名，较均值'+(r<=avgR?'靠前 ':'靠后 ')+Math.abs(Math.round(r-avgR))+' 名）'):''):'未开播或无数据')},i=>go('day',scopeDays[i]))
+  }
+ }
+
+ // 主图 / 宫格渲染与悬停
+ if(mkMode==='index'){
+  const showSers=selMetrics.slice(0,4)
+  // 大盘基线：优先窗口前 7 天公司日均，无则用月初前 7 天均值
+  const preMktIdx=data.mkt.dates.map((d,i)=>[d,i]).filter(([d])=>d<mStart).slice(-7).map(([,i])=>data.mkt.rev[i])
+  const mktBase=medOf(preMktIdx.length>=7?preMktIdx:data.mkt.rev.slice(0,7))
+  const built=buildOverlayWithLanes(scopeDays,showSers,mktBase)
+  $('ovLegend').innerHTML=built.sers.map(sr=>'<span><i style="display:inline-block;width:16px;border-top:3px solid '+sr.color+';vertical-align:middle;margin-right:5px"></i>'+esc(hub.metrics[sr.idx])+'（基线='+fmt(sr.base,sr.idx)+' · '+sr.baseMode+'）</span>').join('')+'<span><i style="display:inline-block;width:18px;border-top:2px dashed #85786f;vertical-align:middle;margin-right:5px"></i>全公司日总流水指数（基线=月初 7 日中位流水 '+fmt(Math.round(mktBase),0)+'，超轴峰值用 ▲ 截断标记）</span>'+(selMetrics.length>4?'<span class="muted">（已勾选 '+selMetrics.length+' 项，叠加图显示前 4 项）</span>':'')
+  $('ovPlot').innerHTML=built.svg
+  bindPanoCols($('ovPlot'),i=>{
+   const d=scopeDays[i]
+   let lines='<b>'+esc(d)+'</b>　'+(live(d)?'开播 '+fmt(P.days[d][2],2)+'h':'未开播/无时长')
+   built.sers.forEach(sr=>{const v=sr.vals[i],iv=sr.ix[i];lines+='\n'+hub.metrics[sr.idx]+'：'+fmt(v,sr.idx)+(iv!=null?'（指数 '+iv.toFixed(0)+'）':'')})
+   lines+='\n全公司日流水：'+fmt(built.mktVals[i],0)+(built.mktIx[i]!=null?'（指数 '+built.mktIx[i].toFixed(0)+'）':'')
+   const tags=[];if((P.events||[]).some(e=>e.kind==='调试'&&e.date===d&&e.reason!=='同日后续已替换'))tags.push('新调试');const mk=P.events.filter(e=>e.kind==='化妆'&&e.date===d).map(e=>e.person);if(mk.length)tags.push('化妆 '+mk.join('、'));const ls=P.lessons.filter(l=>l.date===d);if(ls.length)tags.push('课 '+ls.length+' 节')
+   if(tags.length)lines+='\n'+tags.join(' | ')
+   return lines
+  },i=>go('day',scopeDays[i]))
+ }else{
+  $('panoGridBox').innerHTML=selMetrics.map((idx,k)=>buildGridCard(scopeDays,idx,PANO_COLORS[k%PANO_COLORS.length])).join('')
+  document.querySelectorAll('#panoGridBox .mini-wrap').forEach(box=>{
+   const idx=+box.dataset.m
+   bindPanoCols(box,i=>{
+    const d=scopeDays[i],v=P.days[d]?.[idx],sFull=preSeriesOf(idx,data.pre),a=preValsOf(sFull,d,7),bm=a.length===7?meanOf(a):null
+    return esc(d)+'　'+esc(hub.metrics[idx])+'：'+fmt(v,idx)+'\n前 7 次正值基线：'+(bm!=null?fmt(bm,idx):'不足 7 次')+'\n较基线：'+(bm>0&&v!=null?pct(v/bm-1):'—')
+   },i=>go('day',scopeDays[i]))
+  })
+  // 独立泳道（宫格模式共享顺序）
+  const tuneByDay={},makeByDay={},lessonByDay={}
+  for(const e of P.events){if(e.kind==='化妆')(makeByDay[e.date]||(makeByDay[e.date]=[])).push(e);else if(e.kind==='调试'&&e.reason!=='同日后续已替换')(tuneByDay[e.date]||(tuneByDay[e.date]=[])).push(e)}
+  for(const l of P.lessons)(lessonByDay[l.date]||(lessonByDay[l.date]=[])).push(l)
+  const L=lanesSVG(scopeDays,(i)=>64+(i+0.5)*(1092/scopeDays.length),1092/scopeDays.length,8,tuneByDay,makeByDay,lessonByDay,{},new Set((PANO_DATA.effects.make||[]).filter(r=>r.changed===true).map(r=>r.date)))
+  // 在独立泳道里也标出换调试竖线：直接用 lanes 结果（调试格金底已标★）
+  $('gridLanes').innerHTML='<svg viewBox="0 0 1180 '+L.bottom+'" style="min-width:760px">'+L.s+'</svg>'+eventLegendHTML()
+ }
+
+ // 效果表行点击跳转当日复盘
+ document.querySelectorAll('tr.pick[data-day]').forEach(tr=>tr.onclick=()=>go('day',tr.dataset.day))
+ $('mkOnlyChg').onclick=()=>{panoMakeAll=false;renderPanoramaBody(data,m,scopeDays,true)}
+ $('mkAll').onclick=()=>{panoMakeAll=true;renderPanoramaBody(data,m,scopeDays,true)}
+}
+
+async function panorama(mArg){
+ const avMonths=[...new Set(Object.keys(P.days).map(d=>d.slice(0,7)))].sort()
+ const m=avMonths.includes(mArg)?mArg:(avMonths.includes(cutoff.slice(0,7))?cutoff.slice(0,7):(avMonths.at(-1)||'2026-12'))
+ const lastDayNum=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate(),mEnd=m+'-'+String(lastDayNum).padStart(2,'0')
+ const sEnd=mEnd<cutoff?mEnd:cutoff,scopeEnd=sEnd<mStartOf(m)?mEnd:sEnd
+ const scopeDays=[];for(let d=m+'-01';d<=scopeEnd;d=day(d,1))scopeDays.push(d)
+ const cacheKey=id+'|'+m,tk=token,hostAtStart=id
+ let data=PANO_CACHE.get(cacheKey)
+ if(!data){
+  $('main').innerHTML='<section><h2>全景复盘 · 正在汇总公司排名与全公司换人效果基准…</h2><p class="callout">首次打开计算全公司同期对照分布（约 0.3 秒），随后切换主播即时呈现。</p></section>'
+  try{data=await api('pano',{month:m})}catch(e){if(tk===token)$('main').innerHTML='<section><h2>全景复盘加载失败</h2><p class="callout">'+esc(e.message||e)+'</p></section>';return}
+  if(tk!==token||hostAtStart!==id)return
+  PANO_CACHE.set(cacheKey,data);if(PANO_CACHE.size>12)PANO_CACHE.delete(PANO_CACHE.keys().next().value)
+ }
+ renderPanoramaBody(data,m,scopeDays,false)
+}
+function mStartOf(m){return m+'-01'}
+
 function render(){
  token++;calc()
  if(parent!==window&&parent.calendarRoute)parent.calendarRoute(location.hash)
  const [,mode,x]=location.hash.slice(1).split('/')
  month=x?.slice(0,7)||'2026-12'
- for(const k of ['cal','course','star'])$(k).className=k===(mode==='day'?'cal':mode)?'active':''
- if(mode==='day')detail(x);else if(mode==='course')courses();else if(mode==='star')stars();else calendar()
+ for(const k of ['cal','course','star','pano'])$(k).className=k===(mode==='day'?'cal':mode)?'active':''
+ if(mode==='day')detail(x);else if(mode==='course')courses();else if(mode==='star')stars();else if(mode==='pano')panorama(x||month).catch(e=>{console.error(e);$('error').textContent='全景复盘渲染出错：'+(e&&e.message||e)});else calendar()
 }
 async function route(){
  const u=location.hash.slice(1).split('/')[0]
- if(!/^#\d+\/(?:(?:cal|course|star)\/2026-(?:0[1-9]|1[012])|day\/2026-(?:0[1-9]|1[012])-(?:0[1-9]|[12]\d|3[01]))$/.test(location.hash)){location.replace('#'+hub.list[0][0]+'/cal/2026-12');return}
+ if(!/^#\d+\/(?:(?:cal|course|star|pano)\/2026-(?:0[1-9]|1[012])|day\/2026-(?:0[1-9]|1[012])-(?:0[1-9]|[12]\d|3[01]))$/.test(location.hash)){location.replace('#'+hub.list[0][0]+'/cal/2026-12');return}
  if(!hub.list.some(x=>x[0]===u)){location.replace('#'+hub.list[0][0]+'/cal/2026-12');return}
  if(u!==id){
  const data=await api('load',{host:u});if(location.hash.slice(1).split('/')[0]!==u)return
@@ -265,13 +871,75 @@ async function route(){
 async function init(){
  if(parent!==window)document.body.classList.add('embedded')
  hub=await api('list');initTemplates()
- for(const k of ['cal','course','star'])$(k).onclick=()=>go(k)
- $('query').oninput=()=>{$('matches').innerHTML=hub.list.filter(([u,n])=>(u+' '+n).includes($('query').value)).slice(0,30).map(([u,n])=>opt(u,n,false)).join('')}
- $('query').oninput()
- $('go').onclick=()=>{const q=$('query').value.trim(),u=hub.list.find(x=>x[0]===q)||hub.list.find(x=>q&&x[1]===q)
- if(!u){$('error').textContent='请选择列表中的主播编号';return}
- $('query').value='';location.hash=u[0]+'/cal/'+month}
- $('query').onkeydown=e=>{if(e.key==='Enter')$('go').click()}
+ if(hub.end){cutoff=hub.end;const s=$('cutoffTip');if(s)s.textContent='本机管理员预览　·　日汇总　·　后台截至 '+cutoff}
+ for(const k of ['cal','course','star','pano'])$(k).onclick=()=>go(k)
+ const OPS={"10002":"邢成辉","10141":"遥远","10171":"黄泊溪","10198":"李慧影","10219":"李慧影","10308":"李仁创","10328":"刘政","10642":"林文鹏","10797":"李为龙","10820":"朱永明","10992":"李仁创","11215":"戴青龙","11249":"田一博","11265":"张文雅","11305":"赵振霖","11365":"何泽诚","11447":"曲延靖","11531":"陈云龙","11607":"朱朝伟","11616":"何泽诚","11671":"林文鹏","11731":"林文鹏","11992":"杜新原","12061":"冯帅龙","12077":"李为龙","12220":"冯帅龙","12324":"李湘媛","12327":"黄明少","12591":"邢成辉","12599":"黄泊溪","12660":"黄明少","12687":"帅徐康","12837":"赵振霖","12878":"赵振霖","12890":"朱永明","13086":"李湘媛","13131":"贾灵通","13155":"张子杰","13343":"刘代鑫","13380":"赵振霖","13416":"黄明少","13527":"刘代鑫","13586":"黄泊溪","13764":"周龙剑","13790":"杜新原","13821":"刘政","13836":"冯帅龙","13864":"周龙剑","13879":"朱朝伟","14044":"李为龙","14061":"李牙牙","14084":"汤鑫","14103":"曲延靖","14224":"李湘媛","14266":"赵振霖","14519":"何泽诚","14561":"尤新","14645":"洪旭","14765":"李为龙","20121":"李帅","20182":"杜新原","20192":"遥远","20228":"李慧影","20232":"杜新原","20265":"李仁创","20270":"朱永明","20414":"李仁创","20418":"曲延靖","20489":"李牙牙","20496":"杜新原","20693":"冯帅龙","20697":"赵振霖","20767":"李凌云","20771":"洪旭","20801":"林文鹏","20874":"杜新原","20885":"冯帅龙","20886":"李为龙","20905":"李为龙","21220":"曲延靖","21421":"黄明少","21960":"黄明少","22904":"刘政","22963":"曲延靖","23398":"刘政","30008":"李慧影","30558":"李仁创","30595":"李帅","31726":"李为龙","32625":"杜新原","34156":"朱永明","34201":"刘超凡","34221":"杜新原","34247":"林文鹏","34332":"李牙牙","34351":"黄泊溪","250119":"尤新","250235":"吴飞总","250241":"李牙牙","250247":"洪旭","265264":"闵奥成","265410":"林意迅","295001":"陈云龙","295002":"李湘媛","295007":"冯帅龙","295008":"李慧影","295014":"林文鹏","295016":"李湘媛","295017":"遥远","343954":"林建辉","343996":"遥远","344025":"朱永明","344051":"李仁创","344061":"何泽诚","344071":"沈泽坚","2614331":"李慧影","2614343":"帅徐康","2614527":"刘政","2614791":"陈延震","2615937":"张颖港","2616425":"孙金辉","2616976":"尹飞","2617461":"张昆","2617524":"贾灵通","2617729":"张昆","2618292":"吴飞总","2618677":"戴韬","2618811":"黄明少","2619080":"李慧影","2619531":"洪旭","2619565":"张文雅","2619598":"林文鹏","2619643":"张颖港","2619834":"陈延震","2620401":"王浩","2620639":"遥远","2620975":"李湘媛","2621322":"冯帅龙","2621961":"张昆","2622152":"张颖港","2622479":"杨梦威","2622818":"李湘媛","2622987":"赵振霖","2623336":"潘鹏举","2623340":"朱朝伟","2623641":"曲延靖","2623748":"陈志成","2623852":"贾灵通","2624664":"李牙牙","2624717":"陈延震","2625111":"戴韬","2625181":"张颖港","2625543":"李凌云","2625573":"孙金辉","2626351":"何泽诚","2626424":"和锦涛","2626639":"李帅","2626756":"刘宇皓","2626830":"遥远","2626874":"王紫尊","2627408":"陈志成","2628387":"曲延靖","2628491":"周春洋","2628552":"戴青龙","2628767":"尹飞","2628795":"汤鑫","2629040":"黄明少","2629095":"刘代鑫","2629231":"吴庆勇","2629242":"李凌云","2629263":"张子杰","2629282":"戴韬","2629598":"现厂（总）","2629948":"张子杰","2629980":"帅徐康","2630069":"洪旭","2630123":"贾灵通","2630419":"周振涛","2630692":"张颖港","2630873":"吴浩","2630885":"吴浩","2630936":"贾灵通","2631275":"和锦涛","2631496":"刘政","2631810":"张子杰","2631924":"和锦涛","2631925":"和锦涛","2632045":"李湘媛","2632116":"汤鑫","2632117":"林建辉","2632118":"林建辉","2632172":"陈志成","2632466":"陈延震","2632468":"尹飞","2632540":"何泽诚","2632619":"刘宇皓","2632762":"王浩","2632769":"吴飞总","2632798":"耿树青","2632808":"朱朝伟","2633521":"耿言超","2633684":"刘代鑫","2633748":"刘政","2633989":"杜新原","2634643":"周振涛","2634958":"陈志成","2635094":"和锦涛","2635285":"吴浩","2635348":"林文鹏","2635404":"李牙牙","2635452":"李牙牙","2635727":"张文雅","2635763":"郑建东","2635774":"尹飞","2636063":"李为龙","2636215":"周振涛","2636313":"李湘媛","2636519":"赵振霖","2636566":"潘鹏举","2636902":"杨梦威","2636907":"田元凯","2636918":"潘鹏举","2637156":"何泽诚","2637410":"周龙剑","2637438":"牛振飞","2638015":"刘政","2638154":"朱朝伟","2638199":"尹飞","2638518":"李为龙","2638667":"潘鹏举","2638707":"杨梦威","2639166":"田元凯","2639304":"耿言超","2639511":"张颖港","2639539":"刘宇皓","2639575":"冯帅龙","2639743":"黄泊溪","2639767":"郑龙腾","2639769":"潘鹏举","2639784":"杨梦威","2639820":"张昆","2639982":"张昆","2640075":"刘宇皓","2640265":"耿言超","2640312":"遥远","2640495":"耿树青","2640504":"宋晟玮","2640508":"杨梦威","2640528":"孙金辉","2640721":"刘仕男","2640744":"周振涛","2641006":"郭振海","2641008":"帅军","2641107":"刘政","2641144":"李为龙","2641562":"总后台","2641633":"杨梦威","2641706":"戴青龙","2641752":"王浩","2641977":"牛振飞","2642002":"林建辉","2642032":"李泉岳","2642178":"王浩","2642179":"邱亮","2642184":"耿言超","2642232":"张颖港","2642302":"张润","2642304":"总后台","2642305":"戴韬","2642420":"陈铭旭","2642600":"汤鑫","2642907":"周龙剑","2642916":"曹文利","2643991":"尤新","2644044":"冯帅龙","2644045":"王浩","2644051":"帅徐康","2644291":"杜新原","2644319":"贾灵通","2644349":"陈延震","2644353":"王海涛","2644354":"和锦涛","2644401":"吴庆勇","2644621":"李凌云","2644622":"耿树青","2644641":"李嘉诚","2644652":"王若缘","2644656":"沈泽坚","2644676":"遥远","2644854":"尤新","2644869":"和锦涛","2645019":"和锦涛","2645058":"张子杰","2645065":"帅徐康","2645081":"李牙牙","2645258":"帅军","2645321":"张颖港","2645326":"洪旭","2645645":"严云乾","2645672":"帅徐康","2645688":"冯帅龙","2645695":"汤鑫","2645729":"尹飞","2645738":"朱永明","2645906":"王若缘","2646003":"耿言超","2646218":"张文雅","2646226":"张文雅","2646235":"马磊","2646467":"蔡泽华","2646470":"帅军","2646483":"耿树青","2646484":"潘俊州","2646670":"帅军","2646694":"牛振飞","2646705":"王若缘","2646709":"郑龙腾","2646712":"曹文利","2646994":"王紫尊","2647079":"曹文利","2647083":"时宇翔","2647092":"李嘉诚","2647156":"潘鹏举","2647626":"和锦涛","2647652":"帅徐康","2647695":"闵奥成","2647699":"郑建东","2647712":"刘超凡","2647721":"戴慕东","2647749":"黄泊溪","2647821":"高永康","2647825":"黄泊溪","2648174":"何泽诚","2648204":"戴青龙","2648253":"闵奥成","2648472":"郑龙腾","2648480":"戴慕东","2648488":"程晟","2648498":"总后台","2648499":"王若缘","2648500":"潘俊州","2648520":"蔡泽华","2648522":"帅军","2648597":"赵成杰","2648615":"陈延震","2648628":"张子杰","2648653":"汤鑫","2648692":"吴浩","2648711":"陈铭旭","2648713":"曲延靖","2648748":"尤新","2649016":"严云乾","2649020":"李昱坤","2649021":"严云乾","2649045":"杨梦威","2649171":"田元凯","2649190":"宋晟玮","2649203":"李昱坤","2649231":"总后台","2649235":"李小强","2649310":"王海涛","2649346":"戴青龙","2649369":"王浩","2649401":"李慧影","2649517":"曹文利","2649547":"严云乾","2649606":"李小强","2649694":"戴青龙","2649700":"吴飞总","2649733":"赵振霖","2649739":"朱朝伟","2649752":"刘宇皓","2649760":"吴庆勇","2649814":"薛成楠","2649825":"陈铭旭","2649843":"曲延靖","2649849":"李帅","2649850":"马磊","2649862":"吴浩","2649879":"陈志成","2649883":"吴浩","2649899":"遥远","2649910":"杨梦威","2649924":"蔡泽华","2649931":"田元凯","2649938":"戴韬","2649959":"孙金辉","2649988":"邢成辉","2649999":"张昆","2650027":"刘代鑫","2650033":"李帅","2650078":"邢团结","2650090":"李昱坤","2650131":"王浩","2650157":"和锦涛","2650170":"何泽诚","2650385":"戴慕东","2650433":"陈铭旭","2650457":"吴浩","2650476":"黄明少","2650487":"总后台","2650493":"宋晟玮","2650499":"帅军","2650501":"林建辉","2650505":"周晨龙","2650519":"林建辉","2650528":"郭振海","2650548":"戴韬","2650553":"刘德玄","2650555":"刘政","2650560":"周晨龙","2650573":"曹文利","2650582":"田元凯","2650585":"郭振海","2650635":"赵成杰","2650664":"冯帅龙","2650686":"赵成杰","2650687":"时宇翔","2650705":"潘鹏举","2650738":"宋晟玮","2650741":"李凌云","2650746":"田元凯","2650803":"和锦涛","2650827":"邓伟龙","2650848":"汤鑫","2650851":"王浩","2650855":"赵振霖","2650870":"陈延震","2650897":"程晟","2650933":"帅军","2650946":"李昱坤","2650970":"李嘉诚","2651007":"和锦涛","2651020":"武涛涛","2651025":"和锦涛","2651037":"贾灵通","2651056":"王浩","2651204":"陈铭旭","2651211":"马磊","2651229":"黄明少","2651235":"马磊","2651319":"李慧影","2651413":"刘超凡","2651419":"郭振海","2651425":"张润","2651427":"李昱坤","2651436":"刘德玄","2651442":"帅军","2651446":"牛振飞","2651468":"杨梦威","2651475":"林意迅","2651477":"戴韬","2651520":"和锦涛","2651550":"张颖港","2651568":"尹飞","2651574":"汤鑫","2651615":"陈志成","2651700":"吴浩","2651719":"马磊","2651793":"王浩","2651843":"闵奥成","2651854":"王浩","2651857":"钱鹏","2651858":"汤鑫","2651859":"帅徐康","2651864":"闵奥成","2651866":"王海涛","2651880":"帅徐康","2651902":"耿树青","2651908":"蔡泽华","2651941":"张润","2651943":"黄泊溪","2651956":"李昱坤","2651967":"李嘉诚","2651976":"牛振飞","2651986":"程晟","2651994":"林建辉","2652005":"总后台","2652008":"帅军","2652019":"高永康","2652029":"戴韬","2652058":"杨梦威","2652086":"蔡泽华","2652091":"帅军","2652103":"总后台","2652122":"田元凯","2652125":"李昱坤","2652146":"时宇翔","2652148":"帅军","2652152":"林建辉","2652156":"总后台","2652165":"戴韬","2652170":"林意迅","2652172":"李泉岳","2652176":"程晟","2652239":"王海涛","2652244":"王浩","2652262":"武涛涛","2652349":"邢团结","2652412":"张颖港","2652418":"刘宇皓","2652419":"朱朝伟","2652463":"张子杰","2652614":"周龙剑","2652662":"李嘉诚","2652674":"刘德玄","2652698":"邢成辉","2652752":"田一博","2652767":"张文雅","2652783":"邢团结","2652791":"邢团结","2652810":"田一博","2652822":"李帅","2652823":"李为龙","2652855":"吴浩","2652859":"林文鹏","2652874":"曲延靖","2652898":"吴飞总","2652975":"王紫尊","2653015":"潘鹏举","2653017":"李婉婷","2653055":"总后台","2653073":"蔡泽华","2653098":"王浩","2653136":"郑建东","2653142":"郑建东","2653146":"赵成杰","2653148":"耿言超","2653149":"郑建东","2653161":"高俊杰","2653203":"蔡泽华","2653206":"帅军","2653229":"周晨龙","2653233":"总后台","2653243":"牛振飞","2653244":"帅军","2653263":"林建辉","2653277":"周龙剑","2653295":"高俊杰","2653309":"汤鑫","2653310":"何泽诚","2653314":"赵成杰","2653327":"吕傲冰","2653368":"邓伟龙","2653384":"郭瑞康","2653387":"周龙剑","2653419":"李婉婷","2653424":"潘举","2653446":"刘超凡","2653460":"沈泽坚","2653468":"李嘉诚","2653470":"蔡泽华","2653481":"杨梦威","2653501":"王紫尊","2653533":"王浩","2653535":"冯帅龙","2653540":"史学伟","2653558":"赵成杰","2653564":"马磊","2653566":"刘仕男","2653589":"薛成楠","2653629":"尤新","2653651":"李湘媛","2653660":"陈铭旭","2653688":"张昆","2653691":"李帅","2653694":"李帅","2653726":"陈志成","2653737":"陈铭旭","2653739":"吴浩","2653765":"张文雅","2653768":"薛成楠","2653769":"薛成楠","2653771":"韩诚","2653773":"田一博","2653787":"蔡泽华","2653792":"沈泽坚","2653799":"张润","2653808":"李嘉诚","2653814":"李小强","2653816":"帅军","2653844":"沈泽坚","2653850":"宋晟玮","2653851":"潘俊州","2653863":"沈泽坚","2653865":"帅军","2653888":"张子杰","2653898":"王浩","2653904":"王浩","2653911":"王紫尊","2653923":"贾灵通","2653953":"吴庆勇","2653961":"耿言超","2653964":"田一博","2653978":"陈延震","2653994":"李仁创","2653997":"闵奥成","2654000":"王紫尊","2654010":"汤鑫","2654013":"汤鑫","2654015":"邓伟龙","2654021":"武涛涛","2654024":"帅徐康","2654040":"吕傲冰","2654046":"钱鹏","2654071":"赵成杰","2654078":"周振涛","2654079":"王浩","2654082":"和锦涛","2654090":"蔡泽华","2654103":"总后台","2654104":"邵珖宇","2654106":"耿树青","2654118":"蔡泽华","2654121":"戴韬","2654124":"沈泽坚","2654132":"林建辉","2654148":"蔡泽华","2654155":"李凌云","2654159":"总后台","2654195":"李帅","2654197":"林文鹏","2654215":"邢团结","2654226":"邢团结","2654238":"陈志成","2654262":"田一博","2654273":"张文雅","2654299":"徐志鹏","2654308":"陈延震","2654309":"武涛涛","2654310":"邱亮","2654321":"王紫尊","2654341":"吴庆勇","2654369":"汤鑫","2654372":"吴浩","2654374":"王浩","2654379":"朱朝伟","2654383":"王海涛","2654390":"杨梦威","2654397":"李泉岳","2654408":"孙金辉","2654421":"戴韬","2654445":"张润","2654451":"潘鹏举","2654457":"林意迅","2654482":"郑龙腾","2654484":"林建辉","2654489":"邢团结","2654494":"田一博","2654500":"李帅","2654506":"陈志成","2654507":"陈铭旭","2654510":"邢团结","2654515":"洪旭","2654539":"黄明少","2654540":"邢团结","2654541":"邢团结","2654547":"孙金辉","2654559":"邢成辉","2654561":"田一博","2654562":"黄明少","2654563":"陈铭旭","2654595":"戴青龙","2654619":"戴青龙","2654627":"钱鹏","2654652":"武涛涛","2654655":"齐晋","2654665":"耿言超","2654684":"吴庆勇","2654696":"遥远","2654705":"李婉婷","2654707":"胡子晗","2654713":"牛振飞","2654734":"郭振海","2654742":"程晟","2654765":"王若缘","2654786":"遥远","2654795":"邱亮","2654817":"汤鑫","2654842":"吕傲冰","2654849":"吕傲冰","2654854":"高俊杰","2654882":"戴青龙","2654884":"高俊杰","2655032":"陈铭旭","2655051":"洪旭","2655096":"李凌云","2655119":"高永康","2655126":"刘德玄","2655147":"田元凯","2655158":"蔡泽华","2655161":"王若缘","2655170":"李昱坤","2655180":"郑龙腾","2655181":"张润","2655190":"陈铭旭","2655209":"张昆","2655210":"尤新","2655265":"陈铭旭","2655289":"薛成楠","2655303":"邢成辉","2655331":"马磊","2655336":"李帅","2655337":"吴浩","2655346":"杜新原","2655347":"尤新","2655354":"马磊","2655363":"田一博","2655375":"杜新原","2655379":"刘代鑫","2655381":"洪旭","2655398":"尹飞","2655400":"田一博","2655404":"李慧影","2655407":"张颖港","2655425":"陈延震","2655441":"吕傲冰","2655449":"李牙牙","2655453":"朱朝伟","2655464":"吕傲冰","2655469":"朱永明","2655475":"赵成杰","2655476":"郑建东","2655489":"帅军","2655494":"闵奥成","2655495":"曹文利","2655501":"曹文利","2655504":"刘德玄","2655506":"潘鹏举","2655520":"李小强","2655522":"潘鹏举","2655540":"严云乾","2655542":"刘德玄","2655543":"张芝恺","2655556":"牛振飞","2655600":"曹文利","2655607":"刘超凡","2655612":"总后台","2655613":"牛振飞","2655620":"李小强","2655623":"陈磊","2655634":"戴韬","2655639":"王若缘","2655643":"胡子晗","2655658":"刘超凡","2655707":"邱亮","2655737":"王紫尊","2655740":"贾灵通","2655759":"张颖港","2655767":"王紫尊","2655772":"和锦涛","2655773":"吴庆勇","2655776":"王海涛","2655781":"吴庆勇","2655791":"李昱坤","2655794":"李昱坤","2655811":"严云乾","2655812":"孙金辉","2655818":"李婉婷","2655835":"曹文利","2655868":"宋晟玮","2655877":"王若缘","2655922":"张子杰","2655934":"闵奥成","2655935":"钱鹏","2655950":"张子杰","2655957":"汤鑫","2655975":"闵奥成","2655990":"和锦涛","2656011":"尤新","2656015":"韩诚","2656016":"马磊","2656020":"黄明少","2656029":"田一博","2656042":"田一博","2656046":"马磊","2656060":"张文雅","2656078":"吴浩","2656111":"杨梦威","2656127":"宋晟玮","2656148":"潘举","2656169":"王若缘","2656183":"潘俊州","2656203":"赵振霖","2656204":"李仁创","2656205":"赵成杰","2656208":"张颖港","2656209":"王海涛","2656218":"帅徐康","2656226":"王紫尊","2656231":"张子杰","2656251":"朱朝伟","2656252":"吴庆勇","2656261":"吴浩","2656282":"武涛涛","2656294":"潘俊州","2656296":"田元凯","2656319":"潘鹏举","2656337":"耿树青","2656344":"严云乾","2656406":"总后台","2656432":"田一博","2656446":"尤新","2656454":"李帅","2656493":"钱鹏","2656498":"耿言超","2656508":"吕傲冰","2656533":"吕傲冰","2656553":"孙金辉","2656563":"耿言超","2656588":"戴韬","2656592":"林建辉","2656605":"史学伟","2656607":"蔡泽华","2656649":"李婉婷","2656655":"沈泽坚","2656663":"孙金辉","2656665":"高永康","2656730":"耿树青","2656742":"帅军","2656758":"林意迅","2656774":"沈泽坚","2656786":"戴慕东","2656787":"冯帅龙","2656806":"耿言超","2656814":"郭瑞康","2656839":"郑建东","2656856":"闵奥成","2656862":"钱鹏","2656867":"闵奥成","2656892":"总后台","2656907":"田一博","2657088":"张颖港","2657096":"李仁创","2657108":"郭瑞康","2657115":"郑建东","2657121":"高俊杰","2657127":"张子杰","2657128":"赵成杰","25112423":"李湘媛","25112816":"林文鹏","25120110":"遥远","25120530":"汤鑫","25120843":"曲延靖","25121505":"赵振霖","25121609":"冯帅龙","25122422":"杜新原","25122915":"何泽诚","25122920":"刘政","26010719":"尤新","26011214":"杨梦威","26011406":"吴飞总","26011616":"李凌云","26011917":"朱永明","26011930":"刘代鑫","26012112":"李仁创","26012123":"吴飞总","26012317":"李帅","26012819":"刘政","26020607":"林文鹏","26020761":"李为龙","26030110":"张子杰","26030112":"杨梦威","26030126":"孙金辉","26030218":"刘超凡","26030416":"施沂呈","26030430":"刘超凡","26030603":"朱朝伟","26030801":"黄泊溪","26030832":"李牙牙","26030857":"总后台","26031329":"朱朝伟","26031346":"曲延靖","26031353":"李湘媛","26031630":"陈延震","26031643":"遥远","26031646":"刘代鑫","26031661":"李慧影","26031811":"潘鹏举","26031812":"帅徐康","26031840":"杜新原","26032044":"李帅","26032307":"李仁创","26032313":"吴飞总","26033002":"吴飞总","26033046":"尤新","26040124":"洪旭","26040329":"尹飞","26040501":"吴飞总","26040705":"帅徐康","26041704":"李为龙","26042005":"陈志成","26050401":"何泽诚","26051106":"李仁创","26052701":"朱永明","26062203":"刘超凡","26062401":"潘鹏举","26080301":"陈延震","26080704":"耿树青","26081002":"周龙剑","26081301":"李昱坤","26082401":"王浩","26092102":"邓伟龙","26092801":"王海涛","26100505":"李仁创","26100901":"尹飞","26100902":"张昆","26101203":"林文鹏","26101205":"张文雅","26101801":"贾灵通","26102501":"张文雅","26102806":"王海涛","26110101":"张文雅","26110202":"王海涛","26110901":"帅徐康","26111302":"杜新原","26111303":"和锦涛","26111601":"吕傲冰","26111605":"戴慕东","26112702":"张文雅","26112703":"耿树青","26113001":"朱朝伟","26113002":"林文鹏","26113003":"彭敏山","26120101":"冯帅龙","26120205":"蔡泽华","26120601":"薛成楠","26120602":"马磊","26120702":"张颖港","26120703":"陈铭旭","26120704":"林建辉","26120905":"朱朝伟","26121102":"邱亮","26121103":"戴青龙","26121403":"#N/A","26121406":"汤鑫","26121412":"胡子晗","26121420":"林建辉","26121501":"薛成楠","26121502":"牛振飞","26122001":"邢成辉","261211007":"刘仕男","261211056":"陈延震","261212009":"史学伟","261212029":"潘俊州","261212038":"高俊杰","261212072":"吕傲冰","261212073":"吴浩","261212078":"林建辉","261213005":"邱亮","261213032":"张子杰","261214020":"吴庆勇","261214021":"陈延震","261214091":"吴浩","261215004":"胡子晗","261215032":"张子杰","261216002":"张昆","261216065":"田一博","261217022":"吕傲冰","261217031":"田一博","261217088":"高俊杰","261217106":"沈泽坚","261219018":"郭瑞康","261220003":"吴飞总","261220016":"林建辉"};
+ const opKey=u=>OPS[u]||'';
+ const hostName=u=>{const x=hub.list.find(y=>y[0]===u);return x?x[1]:''};
+ const REC_KEY='calRecentHosts';
+ const getRecent=()=>{try{return JSON.parse(localStorage.getItem(REC_KEY)||'[]').filter(u=>hub.list.some(x=>x[0]===u))}catch(e){return[]}};
+ const pushRecent=u=>{try{localStorage.setItem(REC_KEY,JSON.stringify([u,...getRecent().filter(x=>x!==u)].slice(0,8)))}catch(e){}};
+ const opCounts={};for(const [u] of hub.list){const k=opKey(u)||'__NONE__';opCounts[k]=(opCounts[k]||0)+1}
+ const opKeys=Object.keys(opCounts).sort((a,b)=>a==='__NONE__'?1:b==='__NONE__'?-1:opCounts[b]-opCounts[a]);
+ $('opFilter').innerHTML='<option value="">全部运营（'+hub.list.length+'）</option>'+opKeys.map(k=>'<option value="'+esc(k)+'">'+esc(k==='__NONE__'?'（未登记运营）':k)+'（'+opCounts[k]+'）</option>').join('');
+ let hl=-1,curItems=[];
+ const opPass=u=>{const f=$('opFilter').value;return !f||(f==='__NONE__'?!opKey(u):opKey(u)===f)};
+ function candidates(){
+  const q=$('query').value.trim().toLowerCase();
+  if(!q){const scoped=hub.list.filter(([u])=>opPass(u));return {list:scoped.slice(0,50),total:scoped.length}}
+  const exact=[],pre=[],sub=[];
+  for(const [u,n] of hub.list){
+   if(!opPass(u))continue;
+   if(u===q){exact.push([u,n]);continue}
+   if(u.startsWith(q)){pre.push([u,n]);continue}
+   const nl=(n||'').toLowerCase();if(nl&&nl.includes(q))sub.push([u,n]);
+  }
+  const all=[...exact,...pre,...sub];return {list:all.slice(0,50),total:all.length}
+ }
+ function renderDrop(){
+  const box=$('pickerDrop'),q=$('query').value.trim(),opSel=$('opFilter').value;
+  curItems=[];hl=-1;let html='';
+  const row=([u,n])=>{const cur=u===id,tag=opKey(u);return '<div class="opt-row" data-id="'+esc(u)+'"><div class="opt-left"><span class="opt-name'+(n?'':' noname')+'" title="'+esc(n||'未登记昵称')+'">'+esc(n||'未登记昵称')+'</span>'+(cur?'<span class="badge">当前</span>':'')+'</div><span class="opt-id">'+esc(u)+(tag?esc(' · '+tag):'')+'</span></div>'};
+  if(!q&&!opSel){
+   const rec=getRecent().filter(u=>u!==id).slice(0,6);
+   if(rec.length){html+='<div class="pd-group">最近查看（点击直接切换）</div>';for(const u of rec){const x=[u,hostName(u)];curItems.push(x);html+=row(x)}}
+   const top=hub.list.filter(([u])=>u!==id).slice(0,20);
+   html+='<div class="pd-group">活跃主播（前 20 位）</div>';for(const x of top){curItems.push(x);html+=row(x)}
+  }else{
+   const r=candidates();
+   html+='<div class="pd-head"><span>匹配主播'+(opSel?' · '+esc(opSel==='__NONE__'?'未登记运营':opSel):'')+'</span><span>共 '+r.total+' 人</span></div>';
+   if(!r.list.length)html+='<div class="pd-foot">没有匹配的主播，请检查编号、昵称或运营筛选</div>';
+   else for(const x of r.list){curItems.push(x);html+=row(x)}
+   if(r.total>r.list.length)html+='<div class="pd-foot">仅显示前 50 人，请继续输入缩小范围</div>';
+  }
+  box.innerHTML=html;box.style.display='block';
+  box.querySelectorAll('.opt-row').forEach(el=>{el.onmousedown=e=>{e.preventDefault();switchHost(el.dataset.id)}})
+ }
+ function closeDrop(){$('pickerDrop').style.display='none';hl=-1}
+ function switchHost(u){
+  if(!hub.list.some(x=>x[0]===u)){$('error').textContent='未找到该主播';return}
+  pushRecent(u);$('query').value='';$('error').textContent='';closeDrop();
+  const curM=location.hash.slice(1).split('/')[1];
+  location.hash=u+'/'+(curM==='pano'?'pano':'cal')+'/'+month
+ }
+ $('query').oninput=()=>renderDrop();
+ $('query').onfocus=()=>renderDrop();
+ $('query').onkeydown=e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();if($('pickerDrop').style.display==='none'){renderDrop();return}
+   const rows=$('pickerDrop').querySelectorAll('.opt-row');if(!rows.length)return;
+   hl=(hl+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.classList.toggle('hl',i===hl));rows[hl].scrollIntoView({block:'nearest'});return
+  }
+  if(e.key==='Escape'){closeDrop();return}
+  if(e.key==='Enter'){e.preventDefault();$('go').click()}
+ };
+ $('go').onclick=()=>{
+  const u=hl>=0&&curItems[hl]?curItems[hl][0]:(candidates().list[0]||[])[0];
+  if(!u){$('error').textContent='未找到匹配的主播，请检查编号、昵称或运营筛选';return}
+  switchHost(u)
+ };
+ $('opFilter').onchange=()=>{$('query').value='';renderDrop();$('query').focus()};
+ document.addEventListener('click',e=>{if(!e.target.closest('.picker')&&!e.target.closest('#opFilter'))closeDrop()});
  $('example').onclick=()=>location.hash=hub.list[0][0]+'/cal/2026-12'
  window.onhashchange=route;await route()
 }

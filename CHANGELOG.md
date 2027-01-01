@@ -1,5 +1,14 @@
 # 版本记录
 
+## v2.0-candidate · 心光工作台接入与按人授权候选版
+
+- 新增正式按人授权服务 `official_server.cjs`：复用心光飞书应用 PKCE S256 统一登录、`(app_id, open_id)` 唯一绑定、服务端持久化角色与范围、首位管理员认领码激活，禁止首个登录者自动成为管理员。
+- 新增角色与权限管理页 `/admin`（审批、绑定/解绑、场地/小组、主播归属、停用撤权、强制下线、权限生效预览与审计）；旧 `/enter` 与旧 `review` Cookie 默认关闭。
+- 新增心光工作台 V2 只读接口 `/api/yaoxu/workspace`：统一服务端授权、先限范围再聚合、小样本抑制、分母/基期为零与未同步不编数、批次原子切换与同步过期标注、默认拒绝匿名。
+- 新增飞书 7 表定时同步与原子切换脚本 `sync_official_data.cjs`，以及 31 组隔离测试 `test_official_server.cjs` 和本地冒烟 `smoke_official_local.cjs`。
+- 门禁参数改由服务端环境变量 `YAOXU_SHARECODE` 注入，源码不硬编码门禁值；`package_preview.cjs` 补齐 `insights_core.cjs` 依赖拷贝。
+- 启用、检查与回滚步骤见 [OFFICIAL_DEPLOY_RUNBOOK.md](OFFICIAL_DEPLOY_RUNBOOK.md)。
+
 ## v1.3 · 四端整合预览
 
 - 统一运营、化妆师、调试师和管理入口，保留历史双端看板、独立日历及权限模拟。
