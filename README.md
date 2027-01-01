@@ -42,7 +42,8 @@ npm start                         # 读取 PORT / OFFICIAL_DATA_DIR 等环境变
 ### 日常协作约定（GitHub 同步）
 
 - 修改前先确认本地未提交改动已提交并推送到远程（`git status` 干净、`git push` 成功），保持 GitHub 上有最新基线后再开始新改动。
-- 修改完成并通过测试后再次提交并推送。本目录 `origin` 指向可写远程，`upstream` 指向原仓库 `pcrgxdyx/streamer-event-analysis`。
+- 修改完成并通过测试后再次提交并推送。本目录 `origin` 指向团队协作主仓 `su-xiaoyang/streamer-insights`（私有独立仓库），`fork` 指向个人 fork `su-xiaoyang/streamer-event-analysis`，`upstream` 指向原仓库 `pcrgxdyx/streamer-event-analysis`（禁止直推）。
+- 当前已邀请协作者 `pcrgxdyx`（Write 推送权限；个人仓库仅支持 Read / Write / Admin 三档协作者权限）。
 - 严禁提交真实快照、人员名单、`authz.json`、认领码文件、门禁参数值或任何票据/密钥（`.gitignore` 采用白名单）。
 
 ## 验证
