@@ -41,11 +41,9 @@ def records():
      mixed=sum((prev[0] if prev else d)<=x[0][:10]<=week[h] and x!=event for x in events)
      yield [kind,key,host,stamp,desc,nxt,m,h,*compare(actual,after[1:h+1]),after[0],mixed]
 sites={}
-for n in range(0,14000,2000):
- f=root/(('r' if n<4000 else 'm')+str(n)+'.ndjson')
- if f.exists():
-  for line in f.read_text(encoding='utf8').splitlines():
-   x=json.loads(line);sites[x['record_id']]='、'.join(x.get('场地') or [])
+for f in sorted(root.glob('[rm][0-9]*.ndjson')):
+ for line in f.read_text(encoding='utf8').splitlines():
+  x=json.loads(line);sites[x['record_id']]='、'.join(x.get('场地') or [])
 rows=list(records())
 assert len(rows)==len(chart['profiles'])*len(metrics)*3
 report=dict(指标=metrics,事件数=sum(counts.values()),主播数=len(chart['events']),事件范围=[min(dates),max(dates)],分类=counts,阈值=.5)

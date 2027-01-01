@@ -1,13 +1,29 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>服务分析 · 权限管理</title>
 <style>
-body{margin:0;background:#f4f7fa;font:14px/1.6 "Microsoft YaHei",sans-serif;color:#183047}
-header{background:#132f42;color:white;padding:10px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header strong{font-size:17px}header span{margin-right:auto;color:#bfece4}button,input,select{font:inherit;padding:7px 12px;border:1px solid #d0dde5;border-radius:8px;background:white;color:#17394c}button{cursor:pointer}button.on{color:white;background:#00796e;border-color:#00796e}
-main{max-width:1150px;margin:22px auto;padding:0 20px}section{background:white;border:1px solid #dce7ed;border-radius:16px;padding:20px;margin:16px 0;overflow:auto}
-h2{font-size:19px;margin:0 0 8px}small,p{color:#597285}table{width:100%;text-align:left;border-collapse:collapse;margin-top:16px}td,th{padding:11px;border-bottom:1px solid #edf2f5}th{background:#f4f8fa}b{color:#008477}iframe{border:0;width:100%;height:calc(100vh - 61px)}#message{padding:16px 3%}a{color:#037569}#demo{background:#fff0c5;color:#633f12;padding:7px 3%}#demo a{margin-left:12px}
+
+body{margin:0;background:#f6f2ec;font:14px/1.6 "PingFang SC","Microsoft YaHei",-apple-system,"Helvetica Neue",sans-serif;color:#342a27}
+header{background:#fcf9f5;border-bottom:1px solid #ebe5dc;color:#342a27;padding:12px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header strong{font-family:inherit;font-size:19px}
+header span{margin-right:auto;color:#8c7f78}
+button,input,select{font:inherit;padding:7px 12px;border:1px solid #ded6cc;border-radius:8px;background:#fff;color:#342a27}
+button{cursor:pointer}button.on{color:#fff;background:#632c38;border-color:#632c38}
+main{max-width:1150px;margin:20px auto;padding:0 20px}
+section{background:#fff;border:1px solid #efe9e1;border-radius:14px;padding:20px;margin:16px 0;overflow:auto}
+h2{font-family:inherit;font-size:19px;margin:0 0 8px}
+small,p{color:#85786f}
+table{width:100%;text-align:left;border-collapse:collapse;margin-top:16px;font-size:13px}
+td,th{padding:10px;border-bottom:1px solid #f1ece5}
+th{background:#faf7f2;color:#756860}
+b{color:#26211e;font-weight:600}
+iframe{border:0;width:100%;height:calc(100vh - 61px)}
+#message{padding:16px 3%;color:#85786f}
+a{color:#632c38}
+#demo{background:#faf3e6;border-bottom:1px solid #f0e2c6;color:#7c581c;padding:8px 3%}
+#demo a{margin-left:12px}
+
 </style>
 <div hidden id="demo">本地模拟 · 仅用于体验权限，数据与账号均为虚构。<a href="?demo=4">管理员</a><a href="?demo=1">运营</a><a href="?demo=2">化妆师</a><a href="?demo=5">管理层</a><a href="?demo=3">未授权用户</a></div>
-<header><strong>服务表现分析</strong><span id="who"></span><a id="evidence" href="/evidence" hidden style="color:white">服务图片与调试归属</a><button id="view"  hidden>查看分析</button><button id="manage" hidden>权限管理</button></header>
+<header><strong>服务表现分析</strong><span id="who"></span><a id="evidence" href="/evidence" hidden style="color:#632c38">服务图片与调试归属</a><button id="view"  hidden>查看分析</button><button id="manage" hidden>权限管理</button></header>
 <div id="message">正在核验身份…</div><iframe hidden id="board"></iframe>
 <main hidden id="panel">
 <section><h2>分析访问权限</h2><p>沿用飞书身份。这里只调整分析看板访问，不改变预约权限。运营按当前绑定查看，化妆师需核对历史姓名，管理层仅全局查看。请勿绑定有重名歧义的档案。</p>

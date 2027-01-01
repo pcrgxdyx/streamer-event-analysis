@@ -36,8 +36,8 @@ def build(root,back):
   runs[u].append((d,win))
  def owner(u,d):
   return next((e for start,e in reversed(runs.get(u,[])) if start<=d),None)
- for n in range(0,14000,2000):
-  for x in read(('r' if n<4000 else 'm')+str(n)):
+ for f in sorted(root.glob('[rm][0-9]*.ndjson'),key=lambda f:int(f.stem[1:])):
+  for x in read(f.stem):
    if x['record_id'] in seen:issues['重复化妆记录']+=1;continue
    seen.add(x['record_id'])
    raw=x['化妆开始时间'] or ''

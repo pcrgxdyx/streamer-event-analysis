@@ -19,12 +19,21 @@ function start(key){
  route=require('./platform.cjs')({root,media,people,metrics,unpack})
  credential=digest(key)
 }
+const {createWorkspaceHandler}=require('./insights_workspace.cjs')
+// 心光 V2 接口：默认关闭（需服务端配置 YAOXU_WORKSPACE_ENABLED=1 且指定经批准的非个人汇总文件 YAOXU_AGGREGATE_FILE）
+// 不读取本进程 people/calendar 解密数据，也不接受浏览器身份、角色或旧 review cookie 作为授权依据。
+// 旧整包预览服务端不再承载心光 V2 接口；正式 V2 与飞书 SSO 仅由 official_server.cjs 提供。此处恒为 503 关闭态。
+const workspaceHandler=createWorkspaceHandler({enabled:false})
 http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('X-Content-Type-Options','nosniff')
  try{
  const u=new URL(req.url,'http://localhost'),k=u.pathname
  if(k==='/health'){res.end('live-review-v1');return}
+ if(k==='/api/yaoxu/workspace'&&req.method==='POST'){
+  await workspaceHandler(req,res)
+  return
+ }
  const session=(req.headers.cookie||'').split(/; */).find(s=>s.startsWith('review='))?.slice(7)
  const ok=session&&credential===digest(session)
  if(req.method==='POST'&&req.headers['x-booking']!=='1')throw Error()

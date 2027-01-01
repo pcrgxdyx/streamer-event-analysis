@@ -3,6 +3,12 @@ const root=path.resolve(process.argv[2]),port=Number(process.argv[3]||18763),hos
 const media=require('./evidence_server.cjs')(root,true)
 const {metrics,people,order,info}=JSON.parse(fs.readFileSync(path.join(root,'calendar.json')))
 const list=order.map(id=>[id,people[id].nickname||''])
+let supplement=null;try{supplement=JSON.parse(require('fs').readFileSync(path.resolve(root,'..','backend','supplement_info.json'),'utf8'))}catch{}
+const end=order.reduce((m,u)=>Object.keys(people[u].days).reduce((a,b)=>b>a?b:a,m),'')
+let overviewApi=null
+const panorama=require('./panorama.cjs')({people,end,root,dayRevAll:d=>overviewApi?overviewApi.dayRevAll(d):[]})
+overviewApi=require('./overview.cjs')({people,end,root,pano:panorama})
+const overview=overviewApi
 const db=new(require('node:sqlite').DatabaseSync)(path.join(root,'notes.sqlite'))
 db.exec('CREATE TABLE IF NOT EXISTS notes(host TEXT,day TEXT,stamp TEXT,entry TEXT)')
 function notes(id){
@@ -21,9 +27,11 @@ http.createServer(async(req,res)=>{
  let raw='';for await(const part of req){raw+=part;if(raw.length>20000)throw Error()}
  const b=JSON.parse(raw),p=people[b.host]
  let result
- if(b.action==='list')result={metrics,list,info}
+ if(b.action==='list')result={metrics,list,info,end,supplement}
+ else if(b.action==='overview')result=overview(b)
  else if(!Object.hasOwn(people,b.host))throw Error()
  else if(b.action==='load')result={...p,notes:notes(b.host)}
+ else if(b.action==='pano')result=panorama(b.host,b.month)
  else if(b.action==='photo')result=await media.request({role:'operator',hosts:new Set([b.host])},b)
  else if(b.action==='save'){
   if(!/^\d{4}-\d\d-\d\d$/.test(b.day)||typeof b.note!=='string'||b.note.length>1000)throw Error()
@@ -37,5 +45,5 @@ http.createServer(async(req,res)=>{
   result=notes(b.host)
  }else throw Error()
  res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(result))
- }catch(e){res.writeHead(400);res.end('{}')}
+ }catch(e){if(req.url==='/data')console.error(new Date().toISOString(),e&&(e.message+'\n'+(e.stderr||'')+'\n'+(e.stdout||''))||e);res.writeHead(400);res.end('{}')}
 }).listen(port,'127.0.0.1')

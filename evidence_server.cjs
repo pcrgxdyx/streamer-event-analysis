@@ -1,17 +1,54 @@
-const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFile}=require('node:child_process'),{promisify}=require('node:util')
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFile,execFileSync}=require('node:child_process'),{promisify}=require('node:util')
 const {endpoint}=require('./evidence.cjs')
 function setup(root,local=false){
  const data=JSON.parse(fs.readFileSync(path.join(root,'private.json'),'utf8'))
- async function read(e,i){
-  if(!local){
-   const raw=fs.readFileSync(path.join(root,'private-cache',e.id+'_'+i+'_'+e.files[i]))
-   return encode(raw)
+ let active=0;const queue=[]
+ function acquire(){if(active<2){active++;return Promise.resolve()}return new Promise(r=>queue.push(r))}
+ function release(){active--;const n=queue.shift();if(n){active++;n()}}
+ const runJs='C:\\Users\\su\\.workbuddy\\binaries\\node\\cli-connector-packages\\node_modules\\@larksuite\\cli\\scripts\\run.js'
+ const makeMeta=JSON.parse(fs.readFileSync(path.join(root,'r0.manifest.json'),'utf8'))
+ const tuneMeta=fs.existsSync(path.join(root,'t.manifest.json'))?JSON.parse(fs.readFileSync(path.join(root,'t.manifest.json'),'utf8')):makeMeta
+ const cacheDir=path.join(root,'private-cache')
+ fs.mkdirSync(cacheDir,{recursive:true})
+ const inflight=new Map()
+ async function downloadOnce(e,i,meta,dst){
+  const token=e.files[i]
+  const tmp='dl_'+process.pid+'_'+Math.random().toString(36).slice(2)+'.tmp'
+  const tmpPath=path.join(cacheDir,tmp)
+  try{
+   await promisify(execFile)(process.execPath,[runJs,'base','+record-download-attachment','--as','user','--base-token',meta.base_token,'--table-id',meta.table_id,'--record-id',e.id,'--file-token',token,'--output','./'+tmp],{cwd:cacheDir,encoding:'utf8',windowsHide:true,timeout:60000,maxBuffer:4*1024*1024})
+   if(!fs.existsSync(tmpPath)||fs.statSync(tmpPath).size===0)throw Error('下载文件为空')
+   fs.renameSync(tmpPath,dst)
+  }finally{
+   try{if(fs.existsSync(tmpPath))fs.unlinkSync(tmpPath)}catch{}
   }
-  const {stdout}=await promisify(execFile)('python',[path.join(__dirname,'photo_read.py'),root,e.id,String(i)],{encoding:'buffer',windowsHide:true,timeout:55000,maxBuffer:32*1024*1024})
-  return encode(stdout)
+ }
+ async function fetchUncached(e,i){
+  const meta=e.kind==='调试'?tuneMeta:makeMeta
+  const dst=path.join(cacheDir,e.id+'_'+i+'_'+e.files[i])
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    await downloadOnce(e,i,meta,dst)
+    return encode(fs.readFileSync(dst))
+   }catch(err){
+    console.error('photo download failed',e.id,'attempt',attempt+1,'status=',err.status,'code=',err.code,'signal=',err.signal,'killed=',err.killed,'msg=',String(err.message||err).slice(0,200),'stdout=',String(err.stdout||'').slice(0,1000),'stderr=',String(err.stderr||'').slice(0,1000))
+    if(attempt===2)throw err
+    await new Promise(r=>setTimeout(r,1200))
+   }
+  }
+ }
+ function read(e,i){
+  const cached=path.join(root,'private-cache',e.id+'_'+i+'_'+e.files[i])
+  if(fs.existsSync(cached))return Promise.resolve(encode(fs.readFileSync(cached)))
+  if(!local)return Promise.reject(Error('图片未同步至缓存'))
+  const key=e.id+'_'+i
+  if(inflight.has(key))return inflight.get(key)
+  const p=(async()=>{await acquire();try{return await fetchUncached(e,i)}finally{release()}})().finally(()=>inflight.delete(key))
+  inflight.set(key,p)
+  return p
  }
  function encode(stdout){
-  const type=stdout[0]===255&&stdout[1]===216?'jpeg':stdout[0]===137?'png':stdout.toString('ascii',8,12)==='WEBP'?'webp':stdout.toString('ascii',0,3)==='GIF'?'gif':null
+  const type=stdout[0]===255&&stdout[1]===216?'jpeg':stdout[0]===137?'png':stdout.toString('ascii',8,12)==='WEBP'?'webp':stdout.toString('ascii',0,3)==='GIF'?'gif':stdout.toString('ascii',0,2)==='BM'?'bmp':['avif','avis'].includes(stdout.toString('ascii',4,8))?'avif':null
   if(!type)throw Error('图片格式不支持')
   return {url:'data:image/'+type+';base64,'+stdout.toString('base64')}
  }
